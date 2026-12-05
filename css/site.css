@@ -637,7 +637,7 @@ figcaption {
 .contact {
   position: relative;
   z-index: 1;
-  padding: 22vh 0 calc(16vh + 9vw);
+  padding: 22vh 0 16vh;
   border-top: 1px solid var(--line);
 }
 
@@ -666,24 +666,27 @@ figcaption {
 
 .site-footer {
   position: relative;
-  padding: 12vh 0 28px;
-  background: var(--line);
+  padding: 28px 0 0;
   font-family: var(--mono);
   font-size: var(--fs-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.site-footer::before {
+.site-footer::after {
   content: "";
-  position: absolute;
-  inset: auto 0 100%;
-  height: 9vw;
-  background: radial-gradient(circle 160vw at 50% 160vw, var(--line) calc(100% - 2px), var(--accent) calc(100% - 2px) 100%, transparent 100%);
-  pointer-events: none;
+  display: block;
+  --globe: clamp(820px, 118vw, 1900px);
+  height: calc(var(--globe) * 0.3);
+  margin-top: 6vh;
+  background: url("../images/earth.webp") center top / var(--globe) auto no-repeat;
+  -webkit-mask-image: radial-gradient(circle calc(var(--globe) * 0.5) at 50% calc(var(--globe) * 0.493), #000 99.4%, transparent 100%);
+  mask-image: radial-gradient(circle calc(var(--globe) * 0.5) at 50% calc(var(--globe) * 0.493), #000 99.4%, transparent 100%);
 }
 
 .site-footer .wrap {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -868,7 +871,7 @@ figcaption {
   position: relative;
   z-index: 1;
   display: block;
-  padding: 12vh 0 calc(12vh + 9vw);
+  padding: 12vh 0;
   border-top: 1px solid var(--line);
   text-decoration: none;
 }

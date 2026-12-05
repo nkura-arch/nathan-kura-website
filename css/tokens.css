@@ -1,9 +1,9 @@
 :root {
   color-scheme: dark;
 
-  --bg: #1A1014;
+  --bg: #04050A;
   --ink: #F5EBDD;
-  --line: #4F3540;
+  --line: #343A48;
   --accent: #E84A6F;
   --dim: var(--ink);
 

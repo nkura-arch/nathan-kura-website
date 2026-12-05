@@ -130,9 +130,10 @@
         + p6 * (1.0 - min(1.0, abs(i - 6.0)));
     }
 
-    vec3 spectrum(float t) {
-      float k = abs(fract(t) * 2.0 - 1.0);
-      return mix(vec3(0.96, 0.92, 0.87), vec3(0.91, 0.29, 0.44), smoothstep(0.1, 0.6, k));
+    // Star colours run from blue-white to warm white, and most are close to plain white.
+    vec3 starlight(float t) {
+      float k = fract(t);
+      return mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.9, 0.76), k) * 0.35 + 0.65;
     }
 
     void main() {
@@ -170,11 +171,12 @@
       s = mix(s, sky, star);
 
       gl_Position = vec4(s, 0.0, 1.0);
-      gl_PointSize = (1.1 + seed.y * 2.4) * uDpr * uScale * 3.2 / z;
-      vCol = spectrum(seed.x * 0.3 + length(p) * 0.22 - uTime * 0.02 + uTo * 0.17);
+      gl_PointSize = (1.0 + seed.y * 1.7) * uDpr * uScale * 3.2 / z;
+      vCol = starlight(seed.x * 37.0);
       vA = (0.1 + 0.9 * seed.y * seed.y) * uAlpha * mix(1.0, 1.1 + 0.7 * scan, uHolo);
-      gl_PointSize = mix(gl_PointSize, (1.0 + near * 3.6) * uDpr, star);
+      gl_PointSize = mix(gl_PointSize, (1.0 + near * 3.2) * uDpr, star);
       vA = mix(vA, 0.3 + 0.6 * near, star);
+      vA *= 0.8 + 0.2 * sin(uTime * (0.6 + seed.z * 2.0) + seed.x * 40.0);
     }
   `;
 
@@ -185,9 +187,104 @@
     void main() {
       float d = length(gl_PointCoord - 0.5);
       float a = smoothstep(0.5, 0.0, d);
-      a *= a;
-      float core = a * a * a;
-      gl_FragColor = vec4((vCol * a * 1.25 + core * 0.55) * vA, 1.0);
+      a *= a * a;
+      gl_FragColor = vec4((vCol * a * 1.2 + a * a * 0.7) * vA, 1.0);
+    }
+  `;
+
+  const skyVert = `
+    attribute vec2 q;
+    void main() {
+      gl_Position = vec4(q, 0.0, 1.0);
+    }
+  `;
+
+  // The backdrop: the Milky Way, distant stars and galaxies, and the sun near the top of the home page.
+  const skyFrag = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform vec2 uRes;
+    uniform float uFly, uTime, uTop, uSun;
+
+    float hash(vec2 p) {
+      vec3 q = fract(vec3(p.xyx) * 0.1031);
+      q += dot(q, q.yzx + 33.33);
+      return fract((q.x + q.y) * q.z);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    float fbm(vec2 p) {
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = p * 2.03 + vec2(17.1, 9.3);
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    // The Milky Way: a band of unresolved stars, warm toward the middle, cut by dark dust lanes.
+    // It sits at infinity, so it does not move with scroll; only the nearer stars do.
+    vec3 space(vec2 uv) {
+      vec2 q = vec2(uv.x * 0.88 + uv.y * 0.47, uv.y * 0.88 - uv.x * 0.47);
+      float off = q.y + 0.05 * sin(q.x * 1.7 + 1.0) + 0.06;
+      float band = exp(-off * off / 0.035);
+      float bulge = exp(-(pow(q.x - 0.35, 2.0) * 1.5 + off * off * 9.0) / 0.05);
+      vec2 t = q * vec2(2.2, 5.5) + 20.0;
+      float grain = fbm(t * 1.6);
+      float dust = smoothstep(0.38, 0.62, fbm(t * vec2(1.0, 2.2) + 2.0 * grain));
+      float lanes = 1.0 - 0.85 * dust * exp(-off * off / 0.006);
+      vec3 glow = mix(vec3(0.62, 0.7, 0.86), vec3(1.0, 0.86, 0.68), bulge);
+      vec3 col = glow * (band * (0.3 + 0.7 * grain) * 0.085 + bulge * 0.08) * lanes;
+
+      // Hydrogen clouds glow red along the band, with a little blue starlight scattered off dust beside them.
+      float gas = smoothstep(0.56, 0.8, fbm(t * 0.8 + 50.0)) * band;
+      col += vec3(0.8, 0.2, 0.27) * gas * (0.5 + 0.5 * grain) * 0.16 * lanes;
+      col += vec3(0.25, 0.42, 0.85) * smoothstep(0.6, 0.85, fbm(t * 0.9 + 90.0)) * band * 0.07;
+
+      vec2 g = (uv + vec2(0.0, uFly * 0.02)) * 190.0;
+      vec2 cell = floor(g);
+      float h = hash(cell);
+      vec2 at = vec2(hash(cell + 3.1), hash(cell + 7.7)) * 0.6 + 0.2;
+      float pin = smoothstep(0.35, 0.0, length(fract(g) - at)) * step(0.965 - 0.05 * band * lanes, h);
+      col += pin * (0.1 + 0.35 * band * lanes + 0.3 * fract(h * 57.0)) * mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 91.0));
+
+      // A few far galaxies: tilted discs with a warm core, some with blue spiral arms.
+      vec2 f = (uv + vec2(0.0, uFly * 0.012)) * 1.6;
+      vec2 home = floor(f);
+      float k = hash(home + 41.0);
+      vec2 r = fract(f) - (vec2(hash(home + 5.0), hash(home + 9.0)) * 0.6 + 0.2);
+      float ang = k * 6.2832;
+      r = vec2(r.x * cos(ang) + r.y * sin(ang), (r.y * cos(ang) - r.x * sin(ang)) * (1.6 + 2.5 * hash(home + 2.0)));
+      float far = length(r);
+      float arms = 0.5 + 0.5 * cos(2.0 * atan(r.y, r.x) - log(far + 0.002) * 3.5 + k * 30.0);
+      float spiral = step(0.72, k);
+      vec3 disc = mix(vec3(1.0, 0.9, 0.76), vec3(0.6, 0.74, 1.0), spiral * smoothstep(0.01, 0.06, far));
+      float shape = mix(1.0, 0.25 + 0.75 * arms, spiral * smoothstep(0.008, 0.03, far));
+      col += step(0.4, k) * (disc * exp(-far * mix(55.0, 30.0, spiral)) * 0.2 * shape + vec3(1.0, 0.88, 0.66) * exp(-far * 220.0) * 0.45);
+      return col;
+    }
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+      vec3 col = space(uv);
+      if (uSun > 0.0) {
+        float wide = step(1.0, uRes.x / uRes.y);
+        vec2 sp = vec2(mix(0.3, 0.1, wide) * uRes.x / uRes.y, mix(0.21, 0.3, wide) + uTop * 0.85);
+        float ds = length(uv - sp);
+        col += vec3(1.0, 0.97, 0.9) * smoothstep(0.03, 0.026, ds) * 1.6;
+        col += vec3(1.0, 0.86, 0.66) * 0.0011 / (ds * ds + 0.0007);
+        col += vec3(1.0, 0.8, 0.6) * 0.03 * exp(-ds * 3.5);
+      }
+
+      col += (hash(gl_FragCoord.xy + 0.37) - 0.5) / 255.0;
+      gl_FragColor = vec4(col, 1.0);
     }
   `;
 
@@ -205,8 +302,23 @@
     document.documentElement.classList.add('no-gl');
     return;
   }
+  const sky = gl.createProgram();
+  gl.attachShader(sky, compile(gl.VERTEX_SHADER, skyVert));
+  gl.attachShader(sky, compile(gl.FRAGMENT_SHADER, skyFrag));
+  gl.bindAttribLocation(sky, 0, 'q');
+  gl.linkProgram(sky);
+  const hasSky = gl.getProgramParameter(sky, gl.LINK_STATUS);
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const S = {};
+  ['uRes', 'uFly', 'uTime', 'uTop', 'uSun'].forEach((n) => {
+    S[n] = gl.getUniformLocation(sky, n);
+  });
   gl.useProgram(prog);
 
+  // The backdrop borrows attribute slot 0, so remember what the particles keep there.
+  let slot0;
   const attach = (name, data, size) => {
     const loc = gl.getAttribLocation(prog, name);
     const buf = gl.createBuffer();
@@ -214,6 +326,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    if (loc === 0) slot0 = { buf, size };
     return buf;
   };
   const buffers = [];
@@ -234,7 +347,7 @@
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
-  gl.clearColor(0.102, 0.063, 0.078, 1);
+  gl.clearColor(0, 0, 0, 1);
 
   const sections = [...document.querySelectorAll('[data-shape]')];
   const cur = { from: 0, to: 0, mix: 1, ox: 0, oy: 0, alpha: 0, holo: 0, mx: 2, my: 2, rx: 0, ry: 0 };
@@ -294,17 +407,36 @@
     }
 
     const t = still.matches ? 0 : now / 1000;
+    const aspect = canvas.width / canvas.height;
+    const fly = scrollY / innerHeight + t * 0.01;
+    cur.fly = still.matches || cur.fly === undefined ? fly : cur.fly + (fly - cur.fly) * Math.min(1, dt * 8);
+
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (hasSky) {
+      gl.useProgram(sky);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(S.uRes, canvas.width, canvas.height);
+      gl.uniform1f(S.uFly, cur.fly);
+      gl.uniform1f(S.uTime, t);
+      gl.uniform1f(S.uTop, scrollY / innerHeight);
+      gl.uniform1f(S.uSun, 'sun' in canvas.dataset ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (slot0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, slot0.buf);
+        gl.vertexAttribPointer(0, slot0.size, gl.FLOAT, false, 0, 0);
+      }
+      gl.useProgram(prog);
+    }
     gl.uniform1f(U.uFrom, cur.from);
     gl.uniform1f(U.uTo, cur.to);
     gl.uniform1f(U.uMix, cur.mix);
     gl.uniform1f(U.uTime, t);
-    gl.uniform1f(U.uAspect, canvas.width / canvas.height);
+    gl.uniform1f(U.uAspect, aspect);
     gl.uniform1f(U.uScale, phone ? 0.8 : 1);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uAlpha, cur.alpha);
-    const fly = scrollY / innerHeight + t * 0.01;
-    cur.fly = still.matches || cur.fly === undefined ? fly : cur.fly + (fly - cur.fly) * Math.min(1, dt * 8);
     gl.uniform1f(U.uFly, cur.fly);
     gl.uniform2f(U.uOffset, cur.ox, cur.oy);
     gl.uniform2f(U.uMouse, cur.mx, cur.my);
