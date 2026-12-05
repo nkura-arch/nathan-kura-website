@@ -115,7 +115,7 @@
   const vert = `
     attribute vec3 p0, p1, p2, p3, p4, p5, p6;
     attribute vec3 seed;
-    uniform float uFrom, uTo, uMix, uTime, uAspect, uScale, uDpr, uAlpha, uHolo;
+    uniform float uFrom, uTo, uMix, uTime, uAspect, uScale, uDpr, uAlpha, uHolo, uFly;
     uniform vec2 uOffset, uMouse, uRot;
     varying vec3 vCol;
     varying float vA;
@@ -131,15 +131,8 @@
     }
 
     vec3 spectrum(float t) {
-      t = fract(t) * 4.0;
-      vec3 a = vec3(1.0, 0.48, 0.1);
-      vec3 b = vec3(1.0, 0.18, 0.53);
-      vec3 c = vec3(0.55, 0.36, 1.0);
-      vec3 d = vec3(0.13, 0.83, 0.93);
-      if (t < 1.0) return mix(a, b, t);
-      if (t < 2.0) return mix(b, c, t - 1.0);
-      if (t < 3.0) return mix(c, d, t - 2.0);
-      return mix(d, a, t - 3.0);
+      float k = abs(fract(t) * 2.0 - 1.0);
+      return mix(vec3(0.96, 0.92, 0.87), vec3(0.91, 0.29, 0.44), smoothstep(0.1, 0.6, k));
     }
 
     void main() {
@@ -169,10 +162,19 @@
       float push = exp(-dot(d, d) * 16.0) * 0.07;
       s += normalize(d + 0.0001) * push / vec2(uAspect, 1.0);
 
+      // A few points in every hundred are background stars. Near ones slide past faster on scroll than far ones.
+      float star = step(0.92, seed.z);
+      float near = fract(seed.x * 7.31 + seed.y * 3.17);
+      near *= near;
+      vec2 sky = vec2(fract(seed.x * 13.7) * 2.0 - 1.0, (fract(seed.y * 29.3 + uFly * mix(0.03, 0.5, near)) * 2.0 - 1.0) * 1.1);
+      s = mix(s, sky, star);
+
       gl_Position = vec4(s, 0.0, 1.0);
       gl_PointSize = (1.1 + seed.y * 2.4) * uDpr * uScale * 3.2 / z;
       vCol = spectrum(seed.x * 0.3 + length(p) * 0.22 - uTime * 0.02 + uTo * 0.17);
       vA = (0.1 + 0.9 * seed.y * seed.y) * uAlpha * mix(1.0, 1.1 + 0.7 * scan, uHolo);
+      gl_PointSize = mix(gl_PointSize, (1.0 + near * 3.6) * uDpr, star);
+      vA = mix(vA, 0.3 + 0.6 * near, star);
     }
   `;
 
@@ -221,18 +223,18 @@
     buffers.push(attach('p' + k, data, 3));
   });
   const seeds = new Float32Array(COUNT * 3);
-  for (let i = 0; i < seeds.length; i++) seeds[i] = i % 3 === 2 ? 1 : rnd();
+  for (let i = 0; i < seeds.length; i++) seeds[i] = rnd();
   attach('seed', seeds, 3);
 
   const U = {};
-  ['uFrom', 'uTo', 'uMix', 'uTime', 'uAspect', 'uScale', 'uDpr', 'uAlpha', 'uHolo', 'uOffset', 'uMouse', 'uRot'].forEach((n) => {
+  ['uFrom', 'uTo', 'uMix', 'uTime', 'uAspect', 'uScale', 'uDpr', 'uAlpha', 'uHolo', 'uFly', 'uOffset', 'uMouse', 'uRot'].forEach((n) => {
     U[n] = gl.getUniformLocation(prog, n);
   });
 
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
-  gl.clearColor(0.024, 0.027, 0.039, 1);
+  gl.clearColor(0.102, 0.063, 0.078, 1);
 
   const sections = [...document.querySelectorAll('[data-shape]')];
   const cur = { from: 0, to: 0, mix: 1, ox: 0, oy: 0, alpha: 0, holo: 0, mx: 2, my: 2, rx: 0, ry: 0 };
@@ -260,12 +262,7 @@
     const side = active.dataset.side;
     want.shape = Number(active.dataset.shape);
     want.holo = want.shape === 6 ? 1 : 0;
-    const glow = document.querySelector('.glow');
-    if (glow) {
-      glow.dataset.scene = active.dataset.shape;
-      glow.dataset.side = phone ? 'center' : side || 'center';
-    }
-    want.alpha = Number(active.dataset.dim || 1) * (phone ? 0.55 : 1);
+    want.alpha = Number(active.dataset.dim || 1) * (phone ? 0.4 : 1);
     want.ox = phone ? 0 : side === 'right' ? 0.42 : side === 'left' ? -0.42 : 0;
     want.oy = phone ? 0.18 : 0;
     if (still.matches) draw(0);
@@ -306,6 +303,9 @@
     gl.uniform1f(U.uScale, phone ? 0.8 : 1);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uAlpha, cur.alpha);
+    const fly = scrollY / innerHeight + t * 0.01;
+    cur.fly = still.matches || cur.fly === undefined ? fly : cur.fly + (fly - cur.fly) * Math.min(1, dt * 8);
+    gl.uniform1f(U.uFly, cur.fly);
     gl.uniform2f(U.uOffset, cur.ox, cur.oy);
     gl.uniform2f(U.uMouse, cur.mx, cur.my);
     // The logo faces the viewer and sways; every other shape keeps turning.

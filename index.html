@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nathan Kura</title>
   <meta name="description" content="Nathan Kura builds hardware, software and physics simulations. Projects: the PEEK cloning toolkit, the BioCurrent astronaut sensor, dark matter research at WashU and a diffractive solar sail experiment.">
-  <meta name="theme-color" content="#06070A">
+  <meta name="theme-color" content="#1A1014">
 
   <link rel="canonical" href="https://nathankura.com/">
   <meta property="og:url" content="https://nathankura.com/">
@@ -18,10 +18,13 @@
   <meta property="og:image:alt" content="Nathan Kura in a navy suit standing in front of a lake at sunset">
   <meta name="twitter:card" content="summary_large_image">
 
+  <meta name="author" content="Nathan Kura">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://nathankura.com/#site", "url": "https://nathankura.com/", "name": "Nathan Kura", "author": {"@id": "https://nathankura.com/#nathan"}}, {"@type": "ProfilePage", "@id": "https://nathankura.com/#page", "url": "https://nathankura.com/", "name": "Nathan Kura", "isPartOf": {"@id": "https://nathankura.com/#site"}, "mainEntity": {"@id": "https://nathankura.com/#nathan"}}, {"@type": "Person", "@id": "https://nathankura.com/#nathan", "name": "Nathan Kura", "url": "https://nathankura.com/", "image": "https://nathankura.com/images/headshot.jpg", "description": "Nathan Kura builds hardware, software and physics simulations. He is a senior at MICDS in St. Louis, Class of 2027, and plans to study aerospace engineering.", "homeLocation": {"@type": "Place", "name": "St. Louis, Missouri"}, "knowsAbout": ["Aerospace engineering", "Molecular cloning software", "Bioelectrical impedance analysis", "Sterile-neutrino dark matter", "Diffractive solar sails"], "sameAs": ["https://www.linkedin.com/in/nathan-kura-960377374"]}]}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="images/logo.svg" as="image">
-  <link rel="preload" href="assets/fonts/b612-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&family=DM+Serif+Display&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
   <script src="js/site.js"></script>
@@ -75,13 +78,22 @@
     </section>
 
     <section id="work" aria-labelledby="work-h">
-      <div class="work-head" data-shape="6" data-side="right" data-dim="0.6">
+      <div class="work-head" data-shape="6" data-side="right" data-dim="0">
         <div class="wrap">
           <h2 id="work-h" data-reveal>What I have built</h2>
+          <nav class="starmap" aria-label="Project map" data-reveal>
+            <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="12.5,70 37.5,20 62.5,60 87.5,10" vector-effect="non-scaling-stroke"/></svg>
+            <ol>
+              <li style="--y: 70"><a href="#peek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.400 9.600L24 12l-9.600 2.400L12 24l-2.400-9.600L0 12l9.600-2.400z"/></svg><b>PEEK</b><span>01 Software</span></a></li>
+              <li style="--y: 20"><a href="#biocurrent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.400 9.600L24 12l-9.600 2.400L12 24l-2.400-9.600L0 12l9.600-2.400z"/></svg><b>BioCurrent</b><span>02 Hardware</span></a></li>
+              <li style="--y: 60"><a href="#research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.400 9.600L24 12l-9.600 2.400L12 24l-2.400-9.600L0 12l9.600-2.400z"/></svg><b>Dark matter</b><span>03 Research</span></a></li>
+              <li style="--y: 10"><a href="#solar-sail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.400 9.600L24 12l-9.600 2.400L12 24l-2.400-9.600L0 12l9.600-2.400z"/></svg><b>Solar sail</b><span>04 Experiment</span></a></li>
+            </ol>
+          </nav>
         </div>
       </div>
 
-      <article class="chapter" data-shape="1" data-side="right">
+      <article class="chapter" id="peek" data-shape="1" data-side="right">
         <div class="wrap">
           <div class="panel" data-reveal>
             <p class="count">01 / 04 Software</p>
@@ -100,7 +112,7 @@
         </div>
       </article>
 
-      <article class="chapter" data-shape="2" data-side="left">
+      <article class="chapter" id="biocurrent" data-shape="2" data-side="left">
         <div class="wrap">
           <div class="panel" data-reveal>
             <p class="count">02 / 04 Hardware</p>
@@ -137,7 +149,7 @@
         </div>
       </article>
 
-      <article class="chapter" data-shape="4" data-side="left">
+      <article class="chapter" id="solar-sail" data-shape="4" data-side="left">
         <div class="wrap">
           <div class="panel" data-reveal>
             <p class="count">04 / 04 Experiment</p>
