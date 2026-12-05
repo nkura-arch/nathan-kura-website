@@ -666,22 +666,11 @@ figcaption {
 
 .site-footer {
   position: relative;
-  padding: 28px 0 0;
+  padding: 28px 0 44lvh;
   font-family: var(--mono);
   font-size: var(--fs-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.site-footer::after {
-  content: "";
-  display: block;
-  --globe: clamp(820px, 118vw, 1900px);
-  height: calc(var(--globe) * 0.3);
-  margin-top: 6vh;
-  background: url("../images/earth.webp") center top / var(--globe) auto no-repeat;
-  -webkit-mask-image: radial-gradient(circle calc(var(--globe) * 0.5) at 50% calc(var(--globe) * 0.493), #000 99.4%, transparent 100%);
-  mask-image: radial-gradient(circle calc(var(--globe) * 0.5) at 50% calc(var(--globe) * 0.493), #000 99.4%, transparent 100%);
 }
 
 .site-footer .wrap {

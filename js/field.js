@@ -116,7 +116,7 @@
     attribute vec3 p0, p1, p2, p3, p4, p5, p6;
     attribute vec3 seed;
     uniform float uFrom, uTo, uMix, uTime, uAspect, uScale, uDpr, uAlpha, uHolo, uFly;
-    uniform vec2 uOffset, uMouse, uRot;
+    uniform vec2 uOffset, uMouse, uRot, uEarth;
     varying vec3 vCol;
     varying float vA;
 
@@ -177,6 +177,10 @@
       gl_PointSize = mix(gl_PointSize, (1.0 + near * 3.2) * uDpr, star);
       vA = mix(vA, 0.3 + 0.6 * near, star);
       vA *= 0.8 + 0.2 * sin(uTime * (0.6 + seed.z * 2.0) + seed.x * 40.0);
+
+      // Nothing shines through the planet.
+      vec2 e = vec2(s.x * uAspect, s.y - uEarth.x * 2.0) * 0.5;
+      vA *= step(uEarth.y + 0.004, length(e));
     }
   `;
 
@@ -199,14 +203,14 @@
     }
   `;
 
-  // The backdrop: the Milky Way, distant stars and galaxies, and the sun near the top of the home page.
+  // The backdrop: the Milky Way, distant stars and galaxies, the sun near the top of the home page, the Earth's limb at the bottom.
   const skyFrag = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
-    uniform vec2 uRes;
+    uniform vec2 uRes, uEarth;
     uniform float uFly, uTime, uTop, uSun;
 
     float hash(vec2 p) {
@@ -271,10 +275,50 @@
       return col;
     }
 
+    vec3 earth(vec2 v, float edge) {
+      float nz = sqrt(max(0.0, 1.0 - dot(v, v)));
+      vec3 n = vec3(v, nz);
+      vec2 t = vec2(v.x + uTime * 0.003, nz) * 3.6 + 11.0;
+      float height = fbm(t) + 0.25 * fbm(t * 4.0);
+      float land = smoothstep(0.6, 0.64, height);
+      vec3 sea = mix(vec3(0.008, 0.03, 0.1), vec3(0.02, 0.14, 0.27), smoothstep(0.42, 0.6, height));
+      vec3 ground = mix(vec3(0.05, 0.12, 0.05), vec3(0.3, 0.24, 0.15), smoothstep(0.35, 0.65, fbm(t * 2.3 + 40.0)));
+      ground = mix(ground, vec3(0.2, 0.19, 0.17), smoothstep(0.72, 0.8, height));
+      vec3 col = mix(sea, ground, land);
+
+      vec2 c = t * 2.2 + vec2(uTime * 0.006, 0.0);
+      float cover = fbm(c + 1.8 * vec2(fbm(c + 4.0), fbm(c + 9.0)));
+      float clouds = smoothstep(0.48, 0.74, cover);
+
+      vec3 sun = normalize(vec3(-0.5, 0.55, 0.67));
+      float lit = clamp(dot(n, sun), 0.0, 1.0);
+      float shadow = smoothstep(0.48, 0.74, fbm(c + 0.05 + 1.8 * vec2(fbm(c + 4.05), fbm(c + 9.05))));
+      col *= 1.0 - 0.35 * shadow * (1.0 - clouds);
+      vec3 h = normalize(sun + vec3(0.0, 0.0, 1.0));
+      col += (1.0 - land) * (1.0 - clouds) * pow(clamp(dot(n, h), 0.0, 1.0), 60.0) * 0.5;
+      col = mix(col, vec3(0.93, 0.95, 0.98), clouds * 0.92);
+      col *= 0.015 + lit * 1.15;
+
+      float rim = pow(1.0 - nz, 3.0);
+      col = mix(col, vec3(0.28, 0.52, 1.0) * (0.25 + lit), rim * 0.85);
+      col += vec3(0.5, 0.75, 1.0) * smoothstep(0.012, 0.0, edge) * 0.45 * (0.3 + lit);
+      return col;
+    }
+
     void main() {
       vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-      vec3 col = space(uv);
-      if (uSun > 0.0) {
+      vec2 c = vec2(0.0, uEarth.x);
+      float d = length(uv - c);
+      float R = uEarth.y;
+      float disc = smoothstep(R + 0.0015, R - 0.0015, d);
+
+      vec3 col = vec3(0.0);
+      if (disc < 1.0) {
+        col = space(uv);
+        float air = max(d - R, 0.0);
+        col += vec3(0.2, 0.46, 1.0) * (exp(-air * 70.0) * 0.55 + exp(-air * 14.0) * 0.1);
+      }
+      if (uSun > 0.0 && disc < 1.0) {
         float wide = step(1.0, uRes.x / uRes.y);
         vec2 sp = vec2(mix(0.3, 0.1, wide) * uRes.x / uRes.y, mix(0.21, 0.3, wide) + uTop * 0.85);
         float ds = length(uv - sp);
@@ -282,6 +326,7 @@
         col += vec3(1.0, 0.86, 0.66) * 0.0011 / (ds * ds + 0.0007);
         col += vec3(1.0, 0.8, 0.6) * 0.03 * exp(-ds * 3.5);
       }
+      if (disc > 0.0) col = mix(col, earth((uv - c) / R, R - d), disc);
 
       col += (hash(gl_FragCoord.xy + 0.37) - 0.5) / 255.0;
       gl_FragColor = vec4(col, 1.0);
@@ -312,7 +357,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const S = {};
-  ['uRes', 'uFly', 'uTime', 'uTop', 'uSun'].forEach((n) => {
+  ['uRes', 'uEarth', 'uFly', 'uTime', 'uTop', 'uSun'].forEach((n) => {
     S[n] = gl.getUniformLocation(sky, n);
   });
   gl.useProgram(prog);
@@ -340,7 +385,7 @@
   attach('seed', seeds, 3);
 
   const U = {};
-  ['uFrom', 'uTo', 'uMix', 'uTime', 'uAspect', 'uScale', 'uDpr', 'uAlpha', 'uHolo', 'uFly', 'uOffset', 'uMouse', 'uRot'].forEach((n) => {
+  ['uFrom', 'uTo', 'uMix', 'uTime', 'uAspect', 'uScale', 'uDpr', 'uAlpha', 'uHolo', 'uFly', 'uOffset', 'uMouse', 'uRot', 'uEarth'].forEach((n) => {
     U[n] = gl.getUniformLocation(prog, n);
   });
 
@@ -410,6 +455,10 @@
     const aspect = canvas.width / canvas.height;
     const fly = scrollY / innerHeight + t * 0.01;
     cur.fly = still.matches || cur.fly === undefined ? fly : cur.fly + (fly - cur.fly) * Math.min(1, dt * 8);
+    // The planet rises over the last screen of the page.
+    const left = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight;
+    const radius = 0.5 + 0.6 * aspect;
+    const earthY = -0.5 + 0.38 - left * 0.9 - radius;
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (hasSky) {
@@ -418,6 +467,7 @@
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(S.uRes, canvas.width, canvas.height);
+      gl.uniform2f(S.uEarth, earthY, radius);
       gl.uniform1f(S.uFly, cur.fly);
       gl.uniform1f(S.uTime, t);
       gl.uniform1f(S.uTop, scrollY / innerHeight);
@@ -429,6 +479,7 @@
       }
       gl.useProgram(prog);
     }
+    gl.uniform2f(U.uEarth, earthY, radius);
     gl.uniform1f(U.uFrom, cur.from);
     gl.uniform1f(U.uTo, cur.to);
     gl.uniform1f(U.uMix, cur.mix);
