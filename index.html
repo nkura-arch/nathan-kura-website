@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nathan Kura | Aerospace engineering projects and research</title>
+  <meta name="description" content="Nathan Kura builds hardware, software and physics simulations. Projects: the PEEK cloning toolkit, the BioCurrent astronaut sensor, dark matter research at WashU and a diffractive solar sail experiment.">
+  <meta name="theme-color" content="#06070A">
+
+  <link rel="canonical" href="https://nathankura.com/">
+  <meta property="og:url" content="https://nathankura.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nathan Kura">
+  <meta property="og:description" content="Hardware, software and physics research from a future aerospace engineer. PEEK, BioCurrent, dark matter research and a solar sail experiment.">
+  <meta property="og:image" content="https://nathankura.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nathan Kura in a navy suit standing in front of a lake at sunset">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="images/logo.svg" as="image">
+  <link rel="preload" href="assets/fonts/b612-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js"></script>
+  <script src="js/field.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="field" data-mark="images/logo.svg" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html" aria-label="Nathan Kura, home"><img src="images/logo.svg" width="40" height="40" alt=""></a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+          <li class="has-menu">
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="project-menu">Projects</button>
+            <ul class="sub" id="project-menu">
+              <li><a href="projects/peek.html">PEEK</a></li>
+              <li><a href="projects/biocurrent.html">BioCurrent</a></li>
+              <li><a href="projects/dark-matter.html">Dark matter</a></li>
+              <li><a href="projects/solar-sail.html">Solar sail</a></li>
+            </ul>
+          </li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" data-shape="6" data-side="right" aria-labelledby="name">
+      <div class="wrap">
+        <p class="eyebrow">Aerospace engineering, St. Louis, Missouri</p>
+        <h1 class="name" id="name"><span>Nathan</span> <span>Kura</span></h1>
+        <p class="statement">I build hardware, software and physics simulations. I intend to found a deep&#8209;space technology company.</p>
+        <p class="ground">Four projects so far. One is a live tool with 100+ users. One is a sensor with four prototypes built. One runs inside a university physics group. One is a laser experiment on a budget under $400.</p>
+        <div class="actions">
+          <a class="btn" href="#contact">Email me
+            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </a>
+          <a class="btn ghost" href="#work">See the work</a>
+        </div>
+        <dl class="hud">
+          <div><dt>School</dt><dd>MICDS, Class of 2027</dd></div>
+          <div><dt>Flight</dt><dd>Student pilot, 40+ hours</dd></div>
+          <div aria-hidden="true"><dt>Live render</dt><dd data-hud></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="work" aria-labelledby="work-h">
+      <div class="work-head" data-shape="6" data-side="right" data-dim="0.6">
+        <div class="wrap">
+          <h2 id="work-h" data-reveal>What I have built</h2>
+        </div>
+      </div>
+
+      <article class="chapter" data-shape="1" data-side="right">
+        <div class="wrap">
+          <div class="panel" data-reveal>
+            <p class="count">01 / 04 Software</p>
+            <h3><a href="projects/peek.html">PEEK</a></h3>
+            <p class="lede">A web-based primer design toolkit for molecular cloning. It reached 100+ users nationwide in its first month and was validated in a WashU wet lab by whole-plasmid sequencing.</p>
+            <dl class="data">
+              <div><dt>Role</dt><dd>Co-founder. Ranking algorithm, display tools, website.</dd></div>
+              <div><dt>Users</dt><dd>100+ in first month</dd></div>
+              <div><dt>Proof</dt><dd>bioRxiv preprint, Conrad Innovator Award</dd></div>
+              <div><dt>Status</dt><dd><span class="stamp">Live</span></dd></div>
+            </dl>
+            <a class="go" href="projects/peek.html" aria-label="Open the PEEK record">Open the record
+              <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" data-shape="2" data-side="left">
+        <div class="wrap">
+          <div class="panel" data-reveal>
+            <p class="count">02 / 04 Hardware</p>
+            <h3><a href="projects/biocurrent.html">BioCurrent</a></h3>
+            <p class="lede">A small, low-power bioimpedance sensor that tracks muscle loss and fluid shifts in astronauts. I built four prototypes and showed it to Daytona Health and Ozark Nephrology.</p>
+            <dl class="data">
+              <div><dt>Role</dt><dd>Head Engineer</dd></div>
+              <div><dt>Dates</dt><dd>December 2024 to 2025</dd></div>
+              <div><dt>Built</dt><dd>4 prototypes</dd></div>
+              <div><dt>Status</dt><dd><span class="stamp">Completed</span></dd></div>
+            </dl>
+            <a class="go" href="projects/biocurrent.html" aria-label="Open the BioCurrent record">Open the record
+              <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" id="research" data-shape="0" data-side="right">
+        <div class="wrap">
+          <div class="panel" data-reveal>
+            <p class="count">03 / 04 Research</p>
+            <h3><a href="projects/dark-matter.html">Sterile-neutrino dark matter</a></h3>
+            <p class="lede">Research in Prof. Bhupal Dev's theoretical physics group at Washington University in St. Louis. I built automation software for the group's simulations, which the lab adopted and now uses.</p>
+            <dl class="data">
+              <div><dt>Role</dt><dd>Simulation and automation software</dd></div>
+              <div><dt>Since</dt><dd>January 2026</dd></div>
+              <div><dt>Status</dt><dd><span class="stamp">Paper in progress</span></dd></div>
+            </dl>
+            <a class="go" href="projects/dark-matter.html" aria-label="Open the dark matter research record">Open the record
+              <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" data-shape="4" data-side="left">
+        <div class="wrap">
+          <div class="panel" data-reveal>
+            <p class="count">04 / 04 Experiment</p>
+            <h3><a href="projects/solar-sail.html">Diffractive solar sail</a></h3>
+            <p class="lede">A bench-top laser test of whether a diffractive sail can push a small satellite sideways. Almost all existing research on this is simulation. My budget is under $400.</p>
+            <dl class="data">
+              <div><dt>Role</dt><dd>Independent research</dd></div>
+              <div><dt>Venue</dt><dd>MICDS Science Seminar</dd></div>
+              <div><dt>Budget</dt><dd>Under $400</dd></div>
+              <div><dt>Status</dt><dd><span class="stamp">In progress</span></dd></div>
+            </dl>
+            <a class="go" href="projects/solar-sail.html" aria-label="Open the solar sail experiment record">Open the record
+              <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="recognition" data-shape="5" data-side="right" data-dim="0.45" aria-labelledby="recognition-h">
+      <div class="wrap">
+        <h2 id="recognition-h" data-reveal>Recognition</h2>
+        <dl class="honors" data-reveal>
+          <div><dt>Conrad Innovator Award</dt><dd>International level, 11th grade, for PEEK</dd></div>
+          <div><dt>National Merit Semifinalist</dt><dd></dd></div>
+          <div><dt>Seal of Biliteracy</dt><dd>Spanish, 2026</dd></div>
+          <div><dt>MICDS Math Award</dt><dd></dd></div>
+          <div><dt>SAT</dt><dd>1570</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section about" id="about" data-shape="5" data-side="left" data-dim="0.3" aria-labelledby="about-h">
+      <div class="wrap">
+        <div data-reveal>
+          <h2 id="about-h">About</h2>
+          <p class="lead">I am a senior at MICDS in St. Louis, Class of 2027. I plan to study aerospace engineering.</p>
+          <p>I co-founded PEEK, a cloning toolkit now described in a bioRxiv preprint. I led engineering on BioCurrent, a sensor for monitoring astronaut muscle health. I work in a theoretical physics group at Washington University in St. Louis on sterile-neutrino dark matter. I am running a bench-top experiment on diffractive solar sails.</p>
+          <p>My long-term goal is to found a deep-space technology company.</p>
+        </div>
+        <div class="photos" data-reveal>
+          <figure>
+            <picture>
+              <source srcset="images/headshot.webp" type="image/webp">
+              <img src="images/headshot.jpg" width="1234" height="1542" loading="lazy" alt="Nathan Kura in a navy suit and blue shirt, standing in front of a lake at sunset">
+            </picture>
+            <figcaption>St. Louis, Missouri</figcaption>
+          </figure>
+          <figure>
+            <picture>
+              <source srcset="images/aircraft.webp" type="image/webp">
+              <img src="images/aircraft.jpg" width="2400" height="1800" loading="lazy" alt="Nathan Kura in a navy suit leaning on the cowling of a Cessna 172 on the ramp at sunset">
+            </picture>
+            <figcaption>Student pilot, 40+ flight hours</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" data-shape="0" data-side="right" data-dim="0.8" aria-labelledby="contact-h">
+      <div class="wrap" data-reveal>
+        <h2 id="contact-h">Email me</h2>
+        <p>For internships, research or company conversations, write to me directly.</p>
+        <dl class="reach">
+          <div><dt>Email</dt><dd><a href="mailto:nathanreddyk@gmail.com">nathanreddyk@gmail.com</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/nathan-kura-960377374">Open my profile</a></dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Nathan Kura</p>
+      <p>St. Louis, Missouri</p>
+    </div>
+  </footer>
+</body>
+</html>

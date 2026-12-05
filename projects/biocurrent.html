@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioCurrent | Nathan Kura</title>
+  <meta name="description" content="BioCurrent is a small, low-power bioimpedance sensor that tracks muscle loss and fluid shifts in astronauts. Nathan Kura is Head Engineer and has built four prototypes.">
+  <meta name="theme-color" content="#06070A">
+
+  <link rel="canonical" href="https://nathankura.com/projects/biocurrent.html">
+  <meta property="og:url" content="https://nathankura.com/projects/biocurrent.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="BioCurrent | Nathan Kura">
+  <meta property="og:description" content="A small, low-power bioimpedance sensor that tracks muscle loss and fluid shifts in astronauts. Four prototypes built.">
+  <meta property="og:image" content="https://nathankura.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nathan Kura in a navy suit standing in front of a lake at sunset">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/b612-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/site.js"></script>
+  <script src="../js/field.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html" aria-label="Nathan Kura, home"><img src="../images/logo.svg" width="40" height="40" alt=""></a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+          <li class="has-menu">
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="project-menu">Projects</button>
+            <ul class="sub" id="project-menu">
+              <li><a href="peek.html">PEEK</a></li>
+              <li><a href="biocurrent.html">BioCurrent</a></li>
+              <li><a href="dark-matter.html">Dark matter</a></li>
+              <li><a href="solar-sail.html">Solar sail</a></li>
+            </ul>
+          </li>
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="record-head" data-shape="2" data-side="right">
+      <div class="wrap">
+        <h1>BioCurrent</h1>
+        <p class="summary">A small, low-power, non-invasive sensor that tracks muscle loss and fluid shifts in astronauts.</p>
+      </div>
+    </header>
+
+    <div class="record" data-shape="2" data-side="right" data-dim="0.3">
+      <div class="wrap">
+        <aside class="facts" aria-label="Project facts">
+          <dl class="data">
+            <div><dt>Type</dt><dd>Hardware</dd></div>
+            <div><dt>Role</dt><dd>Head Engineer</dd></div>
+            <div><dt>Dates</dt><dd>December 2024 to 2025</dd></div>
+            <div><dt>Basis</dt><dd>Independent project</dd></div>
+            <div><dt>Status</dt><dd><span class="stamp">Completed</span></dd></div>
+          </dl>
+        </aside>
+
+        <article class="record-body">
+          <h2>Problem</h2>
+          <p>Astronauts in microgravity lose muscle and experience fluid shifts. On a long-duration mission, crews need a way to monitor muscle health in real time.</p>
+          <p>Current tools for measuring muscle loss are bulky, invasive or poorly suited to a spacecraft.</p>
+
+          <h2>Approach</h2>
+          <p>BioCurrent is a portable device for multi-frequency, segmental bioelectrical impedance analysis. It measures how electrical signals pass through different body segments across a range of frequencies.</p>
+          <p>The hardware combines a signal generator, precision instrumentation amplifiers and a high-resolution analog-to-digital converter. The design targeted low power, a compact form, secure electrode placement and minimal work for the user.</p>
+          <p>My first prototype modeled the body as a simple resistor. It was not precise enough. I switched to bioimpedance and built three more prototypes. I led the design of the sensing hardware and the measurement approach.</p>
+
+          <h2>How it works</h2>
+          <p>An impedance analyzer injects a current and measures the voltage drop. BioCurrent does this on two separate paths.</p>
+          <div class="pair">
+            <figure>
+              <picture>
+                <source srcset="../images/biocurrent-schematic.webp" type="image/webp">
+                <img src="../images/biocurrent-schematic.jpg" width="563" height="316" loading="lazy" alt="Circuit schematic showing a USB power input, a voltage regulator, a signal generator chip, an op-amp and a microcontroller header">
+              </picture>
+              <figcaption>Current side: schematic</figcaption>
+            </figure>
+            <figure>
+              <picture>
+                <source srcset="../images/biocurrent-bench.webp" type="image/webp">
+                <img src="../images/biocurrent-bench.jpg" width="563" height="316" loading="lazy" alt="A breadboard and microcontroller on a workbench, wired by a coiled cable to electrodes on a gloved hand">
+              </picture>
+              <figcaption>Voltage side: bench test</figcaption>
+            </figure>
+          </div>
+          <h3>Current side</h3>
+          <p>A signal generator produces a small alternating current. The current is conditioned for human tissue and injected through one pair of electrodes.</p>
+          <p>The frequency can be set. Low-frequency current travels mainly through extracellular fluid. Higher-frequency current penetrates cell membranes and passes through intracellular fluid as well.</p>
+          <h3>Voltage side</h3>
+          <p>Tissue presents resistance and reactance, the latter largely from cell membranes. Together they form a complex impedance with a magnitude and a phase shift.</p>
+          <p>A second pair of electrodes picks up the resulting voltage, and instrumentation amplifiers measure it. With the injected current known, impedance is voltage divided by current.</p>
+          <p>Sweeping through frequencies gives an impedance spectrum. It separates extracellular from intracellular fluid volume and indicates muscle condition.</p>
+          <p>A series of equations then converts impedance into total muscle content. These equations are often different in space, so they require research and approximation.</p>
+
+          <h2>Result</h2>
+          <p>I have shown BioCurrent to Daytona Health, a space company whose executive was interested in sending it up for testing, and to Ozark Nephrology.</p>
+
+          <figure class="tray tall">
+            <picture>
+              <source srcset="../images/biocurrent-breadboard.webp" type="image/webp">
+              <img src="../images/biocurrent-breadboard.jpg" width="459" height="624" loading="lazy" alt="A breadboard under warm light with orange jumper wires, resistors and a small chip, wired to a microcontroller board">
+            </picture>
+            <figcaption>Prototype of the current generator in BioCurrent on a breadboard. October 16, 2025.</figcaption>
+          </figure>
+
+          <p class="ask"><a class="btn" href="../index.html#contact">Email me about this project
+            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </a></p>
+        </article>
+      </div>
+    </div>
+
+    <a class="next" data-shape="2" data-side="right" data-dim="0.9" href="dark-matter.html">
+      <div class="wrap">
+        <strong>Dark matter</strong>
+        <span class="next-go">Next record <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      </div>
+    </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../index.html">Nathan Kura</a></p>
+      <p><a href="../index.html#contact">Email me</a></p>
+    </div>
+  </footer>
+</body>
+</html>

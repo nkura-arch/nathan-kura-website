@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEEK | Nathan Kura</title>
+  <meta name="description" content="PEEK is a web-based primer design toolkit for molecular cloning, co-founded by Nathan Kura. 100+ users in its first month, validated by whole-plasmid sequencing, described in a bioRxiv preprint.">
+  <meta name="theme-color" content="#06070A">
+
+  <link rel="canonical" href="https://nathankura.com/projects/peek.html">
+  <meta property="og:url" content="https://nathankura.com/projects/peek.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PEEK | Nathan Kura">
+  <meta property="og:description" content="A web-based primer design toolkit for molecular cloning. 100+ users in its first month, validated by whole-plasmid sequencing.">
+  <meta property="og:image" content="https://nathankura.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nathan Kura in a navy suit standing in front of a lake at sunset">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/b612-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/site.js"></script>
+  <script src="../js/field.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html" aria-label="Nathan Kura, home"><img src="../images/logo.svg" width="40" height="40" alt=""></a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+          <li class="has-menu">
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="project-menu">Projects</button>
+            <ul class="sub" id="project-menu">
+              <li><a href="peek.html">PEEK</a></li>
+              <li><a href="biocurrent.html">BioCurrent</a></li>
+              <li><a href="dark-matter.html">Dark matter</a></li>
+              <li><a href="solar-sail.html">Solar sail</a></li>
+            </ul>
+          </li>
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="record-head" data-shape="1" data-side="right">
+      <div class="wrap">
+        <h1>PEEK</h1>
+        <p class="summary">A web-based primer design toolkit for molecular cloning, live at peekbiology.com.</p>
+      </div>
+    </header>
+
+    <div class="record" data-shape="1" data-side="right" data-dim="0.3">
+      <div class="wrap">
+        <aside class="facts" aria-label="Project facts">
+          <dl class="data">
+            <div><dt>Type</dt><dd>Software</dd></div>
+            <div><dt>Role</dt><dd>Co-founder, with Kevin Ghobadi</dd></div>
+            <div><dt>Time</dt><dd>Built over about two years</dd></div>
+            <div><dt>Status</dt><dd>Live</dd></div>
+            <div><dt>Links</dt><dd>
+              <ul>
+                <li><a href="https://peekbiology.com">Live tool</a></li>
+                <li><a href="https://github.com/nkura-arch/PEEK-Protein-Engineering-Efficiency-Kit">Source code</a></li>
+                <li><a href="https://www.biorxiv.org/content/10.64898/2026.10.29.762953v1">Preprint</a></li>
+              </ul>
+            </dd></div>
+          </dl>
+        </aside>
+
+        <article class="record-body">
+          <h2>Problem</h2>
+          <p>Molecular cloning needs primers for several separate jobs: finding silent mutations, inserting restriction-enzyme sites, amplifying a sequence and screening the result. PEEK puts them in one web tool.</p>
+
+          <h2>Approach</h2>
+          <p>I co-founded PEEK with Kevin Ghobadi. I wrote the core ranking algorithm with Kevin's help, built the display tools and coded the website. We built it over about two years.</p>
+
+          <h2>Result</h2>
+          <p>PEEK reached 100+ users nationwide in its first month. It was validated in a WashU wet lab by whole-plasmid sequencing. It won the Conrad Innovator Award at the international level.</p>
+
+          <h2>Preprint</h2>
+          <div class="cite">
+            <p>Ghobadi K., Kura N., Warrington J., Singh N. "PEEK: integrated primer design for silent-mutation and restriction-site engineering, validated in silico and by whole-plasmid sequencing." bioRxiv, posted November 9, 2026. DOI: <a href="https://www.biorxiv.org/content/10.64898/2026.10.29.762953v1">10.64898/2026.10.29.762953</a></p>
+          </div>
+
+          <figure class="tray">
+            <picture>
+              <source srcset="../images/peek-results.webp" type="image/webp">
+              <img src="../images/peek-results.jpg" width="1562" height="1167" loading="lazy" alt="PEEK analysis results: a table of 51 silent mutations ranked by score, listing the enzyme, recognition site, cut position, original and mutated sequence windows and scoring columns for each">
+            </picture>
+            <figcaption>Analysis results in PEEK: silent mutations ranked by score, with the enzyme and cut position for each</figcaption>
+          </figure>
+
+          <figure class="tray">
+            <picture>
+              <source srcset="../images/peek-home.webp" type="image/webp">
+              <img src="../images/peek-home.jpg" width="1711" height="770" loading="lazy" alt="The PEEK home page: a dark blue page with the heading PEEK. Protein engineering, in focus, and a button labelled Explore the tools">
+            </picture>
+            <figcaption>The PEEK home page</figcaption>
+          </figure>
+
+          <p class="ask"><a class="btn" href="../index.html#contact">Email me about this project
+            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </a></p>
+        </article>
+      </div>
+    </div>
+
+    <a class="next" data-shape="1" data-side="right" data-dim="0.9" href="biocurrent.html">
+      <div class="wrap">
+        <strong>BioCurrent</strong>
+        <span class="next-go">Next record <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      </div>
+    </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../index.html">Nathan Kura</a></p>
+      <p><a href="../index.html#contact">Email me</a></p>
+    </div>
+  </footer>
+</body>
+</html>

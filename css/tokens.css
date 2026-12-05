@@ -1,0 +1,64 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "B612";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/b612-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "B612";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/b612-700-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "B612 Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/b612-mono-400-latin.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+
+  --void: #06070A;
+  --panel: rgba(13, 14, 20, 0.8);
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #F3F0EA;
+  --dim: #B1AEBB;
+  --solar: #FF7A1A;
+  --magenta: #FF2E88;
+  --violet: #8B5CFF;
+  --cyan: #22D3EE;
+  --amber: #FFC857;
+  --spectrum: linear-gradient(90deg, var(--solar), var(--magenta), var(--violet), var(--cyan));
+
+  --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --body: "B612", "Segoe UI", system-ui, sans-serif;
+  --mono: "B612 Mono", Consolas, "Courier New", monospace;
+
+  --fs-name: clamp(3.5rem, 12vw, 10rem);
+  --fs-title: clamp(2.75rem, 8vw, 6.5rem);
+  --fs-h2: clamp(2.25rem, 5.5vw, 4.25rem);
+  --fs-h3: clamp(2rem, 4vw, 3.25rem);
+  --fs-statement: clamp(1.3rem, 2.1vw, 1.7rem);
+  --fs-body: 1.0625rem;
+  --fs-data: 0.82rem;
+
+  --page: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --radius: 18px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}

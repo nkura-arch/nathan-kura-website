@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffractive solar sail experiment | Nathan Kura</title>
+  <meta name="description" content="A bench-top laser experiment by Nathan Kura testing whether diffractive solar sails can push a small satellite sideways, built for under $400.">
+  <meta name="theme-color" content="#06070A">
+
+  <link rel="canonical" href="https://nathankura.com/projects/solar-sail.html">
+  <meta property="og:url" content="https://nathankura.com/projects/solar-sail.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Diffractive solar sail experiment | Nathan Kura">
+  <meta property="og:description" content="A bench-top laser test of whether a diffractive solar sail can push a small satellite sideways, built for under $400.">
+  <meta property="og:image" content="https://nathankura.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nathan Kura in a navy suit standing in front of a lake at sunset">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/b612-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/site.js"></script>
+  <script src="../js/field.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html" aria-label="Nathan Kura, home"><img src="../images/logo.svg" width="40" height="40" alt=""></a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+          <li class="has-menu">
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="project-menu">Projects</button>
+            <ul class="sub" id="project-menu">
+              <li><a href="peek.html">PEEK</a></li>
+              <li><a href="biocurrent.html">BioCurrent</a></li>
+              <li><a href="dark-matter.html">Dark matter</a></li>
+              <li><a href="solar-sail.html">Solar sail</a></li>
+            </ul>
+          </li>
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="record-head" data-shape="4" data-side="right">
+      <div class="wrap">
+        <h1>Solar sail</h1>
+        <p class="summary">A bench-top test of whether a diffractive solar sail can push a small satellite sideways.</p>
+      </div>
+    </header>
+
+    <div class="record" data-shape="4" data-side="right" data-dim="0.3">
+      <div class="wrap">
+        <aside class="facts" aria-label="Project facts">
+          <dl class="data">
+            <div><dt>Type</dt><dd>Experiment</dd></div>
+            <div><dt>Role</dt><dd>Independent research, topic of my own choosing</dd></div>
+            <div><dt>Venue</dt><dd>MICDS Science Seminar</dd></div>
+            <div><dt>Title</dt><dd>Set Sail into the Cosmos: Generating Thrust through the Refraction and Diffraction of Light</dd></div>
+            <div><dt>Budget</dt><dd>Under $400</dd></div>
+            <div><dt>Status</dt><dd>In progress</dd></div>
+          </dl>
+        </aside>
+
+        <article class="record-body">
+          <h2>Problem</h2>
+          <p>A solar sail is pushed by sunlight and uses no fuel. The sails flown so far, such as IKAROS and LightSail 2, are reflective, and a mirror is pushed straight back along its own normal. Changing an orbit needs sideways thrust, so a mirror sail has to tilt, and a tilted sail catches less light.</p>
+          <p>The best case for an ideal mirror is a transverse efficiency of 0.77, at a 35° tilt. Theory predicts that an ideal diffractive sail can stay facing the Sun and approach 0.87 (Swartzlander, 2022).</p>
+          <p>Very little of this has been tested. The one direct force measurement I found used a single grating in a vacuum torsion oscillator (Chu et al., 2018). To my knowledge, nobody has tested a grating and a prism side by side with equipment a school lab can afford.</p>
+
+          <h2>Question</h2>
+          <p>To what extent do diffractive and refractive sheets produce tangential thrust in a Sun-facing orientation, compared with a tilted reflective sail?</p>
+
+          <h2>Approach</h2>
+          <p>I shine a red laser (about 650 nm, 5 mW or less) straight through each sample and record where the beam lands and how much power arrives. I test three samples, three trials each:</p>
+          <ul>
+            <li>A blazed transmission diffraction grating, 300 grooves/mm</li>
+            <li>A glass wedge prism with a 10° beam deviation</li>
+            <li>A plain glass microscope slide, as the control</li>
+          </ul>
+          <p>The laser and the sample are bolted to a small breadboard inside a black box about 2 ft on each side. Graph paper on the back wall is the screen. One clamp holds all three samples in the same position.</p>
+          <p>A commercial photodiode power meter costs about $200. I built my own from a photodiode wired directly to a multimeter. Photodiode current is proportional to light power, so the ratio of two readings is the ratio of two powers.</p>
+
+          <figure class="tray">
+            <div class="scroll">
+              <svg class="diagram" viewBox="0 0 600 300" role="img" aria-labelledby="rig-t rig-d">
+                <title id="rig-t">Diagram of the bench setup</title>
+                <desc id="rig-d">A laser fires a horizontal beam through a mounted sample. The beam leaves the sample at an angle theta and lands on a screen a horizontal distance x away, displaced sideways by a distance y from where the undeflected beam would land.</desc>
+                <rect class="box" x="8" y="20" width="584" height="262" rx="10"/>
+                <text class="lbl" x="20" y="38">Black box</text>
+                <rect class="base" x="26" y="196" width="230" height="10"/>
+                <rect class="post" x="66" y="134" width="8" height="62"/>
+                <rect class="post" x="196" y="160" width="8" height="36"/>
+                <rect class="laser" x="34" y="92" width="76" height="42" rx="4"/>
+                <text class="lbl" x="34" y="82">Laser</text>
+                <rect class="sample" x="194" y="62" width="12" height="100"/>
+                <text class="lbl" x="170" y="52">Sample</text>
+                <path class="beam" d="M110 113H194"/>
+                <path class="ghost" d="M206 113H548"/>
+                <path class="beam" d="M206 113 548 208"/>
+                <path class="arc" d="M270 113A64 64 0 0 1 267.700 130.100"/>
+                <text class="sym" x="280" y="127">θ</text>
+                <rect class="screen" x="548" y="44" width="6" height="200"/>
+                <text class="lbl" x="518" y="38">Screen</text>
+                <circle class="dot" cx="548" cy="113" r="4"/>
+                <circle class="hit" cx="548" cy="208" r="4"/>
+                <path class="dim" d="M572 113V208M567 113h10M567 208h10"/>
+                <text class="sym" x="578" y="165">y</text>
+                <path class="dim" d="M200 262H548M200 257v10M548 257v10"/>
+                <text class="sym" x="370" y="256">x</text>
+              </svg>
+            </div>
+            <figcaption>The setup. The beam leaves the sample at angle θ and lands a distance y from the straight-through spot.</figcaption>
+          </figure>
+
+          <h2>Calculation</h2>
+          <p>The forces involved are about 10<sup>−11</sup> N, far too small to measure on a bench. I calculate them from conservation of momentum.</p>
+          <ul class="math">
+            <li>Deflection angle: <var>θ</var> = arctan(<var>y</var> / <var>x</var>)</li>
+            <li>Tangential force: <var>F</var><sub>t</sub> = (<var>P</var> / <var>c</var>) sin <var>θ</var></li>
+            <li>Transverse efficiency: <var>η</var><sub>t</sub> = (<var>P</var> / <var>P</var><sub>0</sub>) sin <var>θ</var></li>
+          </ul>
+          <p><var>P</var> is the power in the deflected beam and <var>P</var><sub>0</sub> is the power with no sample. Efficiency depends only on a power ratio, so it is the key result. I compare each sample with its own ideal value, sin <var>θ</var>, and with the mirror's 0.77.</p>
+          <p>My hypothesis is that the prism will come closer to its ideal value than the grating. A prism sends nearly all the light into one beam. A grating divides it among several orders.</p>
+
+          <h2>Limits</h2>
+          <p>The laser is a single red wavelength, so it does not represent sunlight. The deflection angles are small, about 10° for the prism and 11° for the grating, so the measured efficiencies will fall far below 0.77.</p>
+
+          <h2>Result</h2>
+          <p>The experiment is in progress.</p>
+          <p><span class="tape">[results when available]</span></p>
+
+          <h2>Sources</h2>
+          <div class="cite">
+            <p>Swartzlander, G. A., Jr. (2022). Theory of radiation pressure on a diffractive solar sail. <i>Journal of the Optical Society of America B</i>, 39(9), 2556–2563. <a href="https://opg.optica.org/josab/abstract.cfm?uri=josab-39-9-2556">Optica</a></p>
+            <p>Dubill, A. L., &amp; Swartzlander, G. A., Jr. (2021). Circumnavigating the Sun with diffractive solar sails. <i>Acta Astronautica</i>, 187, 190–195. <a href="https://doi.org/10.1016/j.actaastro.2021.06.036">DOI</a></p>
+            <p>Chu, Y.-J. L., Jansson, E. M., &amp; Swartzlander, G. A., Jr. (2018). Measurements of radiation pressure owing to the grating momentum. <i>Physical Review Letters</i>, 121(6), 063903. <a href="https://doi.org/10.1103/PhysRevLett.121.063903">DOI</a></p>
+          </div>
+
+          <p class="ask"><a class="btn" href="../index.html#contact">Email me about this project
+            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </a></p>
+        </article>
+      </div>
+    </div>
+
+    <a class="next" data-shape="4" data-side="right" data-dim="0.9" href="peek.html">
+      <div class="wrap">
+        <strong>PEEK</strong>
+        <span class="next-go">Next record <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      </div>
+    </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../index.html">Nathan Kura</a></p>
+      <p><a href="../index.html#contact">Email me</a></p>
+    </div>
+  </footer>
+</body>
+</html>

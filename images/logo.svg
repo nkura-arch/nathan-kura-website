@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" fill="none">
+  <title>Nathan Kura</title>
+  <circle cx="60" cy="152" r="74" stroke="#FF7A1A" stroke-width="6"/>
+  <path d="M22 87C17 66 24 48 36 39" stroke="#F3F0EA" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <circle cx="22" cy="88" r="4.5" fill="#F3F0EA"/>
+  <path d="M66 6l5 25-5 4-5-4z" fill="#FFC857"/>
+  <path d="M96 36l-25 5-4-5 4-5z" fill="#FF2E88"/>
+  <path d="M66 66l-5-25 5-4 5 4z" fill="#8B5CFF"/>
+  <path d="M36 36l25-5 4 5-4 5z" fill="#22D3EE"/>
+  <circle cx="102" cy="14" r="2" fill="#F3F0EA"/>
+  <circle cx="14" cy="22" r="1.6" fill="#F3F0EA"/>
+  <circle cx="98" cy="62" r="1.6" fill="#F3F0EA"/>
+</svg>

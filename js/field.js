@@ -1,0 +1,398 @@
+(() => {
+  const canvas = document.getElementById('field');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  if (!gl) {
+    document.documentElement.classList.add('no-gl');
+    return;
+  }
+
+  // ?static renders one frame per section instead of animating.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const fixed = new URLSearchParams(location.search).has('static');
+  const still = { get matches() { return fixed || calm.matches; } };
+  const COUNT = innerWidth < 760 ? 12000 : 30000;
+
+  let state = 7;
+  const rnd = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd());
+
+  const galaxy = (i) => {
+    if (i % 7 === 0) return [gauss() * 0.13, gauss() * 0.1, gauss() * 0.13];
+    const r = 0.12 + Math.pow(rnd(), 0.65) * 1.2;
+    const a = r * 3.4 + (i % 3) * 2.094 + gauss() * 0.16 / (r + 0.3);
+    return [Math.cos(a) * r, gauss() * 0.05 * (1.4 - r), Math.sin(a) * r];
+  };
+
+  const helix = (i) => {
+    const turns = 3.2 * Math.PI;
+    if (i % 4 === 0) {
+      const t = (Math.floor(rnd() * 24) + 0.5) / 24 * 2 - 1;
+      const u = rnd() * 2 - 1;
+      const ph = t * turns;
+      return [t * 1.05, Math.cos(ph) * 0.42 * u, Math.sin(ph) * 0.42 * u];
+    }
+    const t = rnd() * 2 - 1;
+    const ph = t * turns + (i % 2) * Math.PI;
+    return [t * 1.05 + gauss() * 0.012, Math.cos(ph) * 0.42 + gauss() * 0.018, Math.sin(ph) * 0.42 + gauss() * 0.018];
+  };
+
+  // A band around a limb with alternating current passing through it.
+  const current = (i) => {
+    if (i % 2 === 0) {
+      const a = rnd() * 6.2832;
+      const b = rnd() * 6.2832;
+      const tube = 0.05 * Math.sqrt(rnd());
+      return [Math.cos(a) * (1 + Math.cos(b) * tube), Math.sin(a) * (1 + Math.cos(b) * tube), Math.sin(b) * tube];
+    }
+    const x = rnd() * 1.8 - 0.9;
+    const lane = (i >> 1) % 5;
+    const env = 1 - (x / 0.9) * (x / 0.9);
+    return [x, Math.sin(x * 9 + lane * 0.7) * 0.34 * env + gauss() * 0.006, (lane - 2) * 0.09];
+  };
+
+  const nodes = Array.from({ length: 16 }, () => {
+    const v = [gauss(), gauss(), gauss()];
+    const k = 1.15 * Math.cbrt(rnd()) / Math.hypot(...v);
+    return v.map((c) => c * k);
+  });
+  const edges = [];
+  nodes.forEach((n, a) => {
+    nodes
+      .map((m, b) => [Math.hypot(n[0] - m[0], n[1] - m[1], n[2] - m[2]), b])
+      .sort((p, q) => p[0] - q[0])
+      .slice(1, 3)
+      .forEach(([, b]) => edges.push([a, b]));
+  });
+  const web = (i) => {
+    const pick = i % 10;
+    if (pick === 0) return [gauss() * 0.7, gauss() * 0.7, gauss() * 0.7];
+    if (pick < 4) {
+      const n = nodes[Math.floor(rnd() * nodes.length)];
+      return n.map((c) => c + gauss() * 0.07);
+    }
+    const [a, b] = edges[Math.floor(rnd() * edges.length)];
+    const t = rnd();
+    return nodes[a].map((c, k) => c + (nodes[b][k] - c) * t + gauss() * 0.022);
+  };
+
+  // A ruled square sheet with light leaving it in five diffraction orders.
+  const sail = (i) => {
+    let p;
+    if (i % 5 < 3) {
+      p = [(Math.floor(rnd() * 44) / 43 - 0.5) * 1.3, (rnd() - 0.5) * 1.3, 0];
+    } else {
+      const order = Math.floor(rnd() * 5) - 2;
+      const d = rnd() * 1.5;
+      const ang = order * 0.3;
+      const back = i % 5 === 4 && order === 0 ? -1 : 1;
+      p = [Math.sin(ang) * d + gauss() * 0.02, gauss() * 0.02 * (1 + d), -Math.cos(ang) * d * back];
+    }
+    const c = Math.cos(0.75);
+    const s = Math.sin(0.75);
+    return [p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s];
+  };
+
+  const orbit = (i) => {
+    if (i % 3 === 0) {
+      const a = rnd() * 6.2832;
+      const r = 1.05 + rnd() * 0.3;
+      return [Math.cos(a) * r, gauss() * 0.008 + Math.cos(a) * r * 0.32, Math.sin(a) * r];
+    }
+    const v = [gauss(), gauss(), gauss()];
+    const k = 0.62 / Math.hypot(...v);
+    return v.map((c) => c * k);
+  };
+
+  // The seventh slot starts as the galaxy and is replaced by the logo once its image loads.
+  const shapes = [galaxy, helix, current, web, sail, orbit, galaxy];
+
+  const vert = `
+    attribute vec3 p0, p1, p2, p3, p4, p5, p6;
+    attribute vec3 seed;
+    uniform float uFrom, uTo, uMix, uTime, uAspect, uScale, uDpr, uAlpha, uHolo;
+    uniform vec2 uOffset, uMouse, uRot;
+    varying vec3 vCol;
+    varying float vA;
+
+    vec3 pick(float i) {
+      return p0 * (1.0 - min(1.0, abs(i)))
+        + p1 * (1.0 - min(1.0, abs(i - 1.0)))
+        + p2 * (1.0 - min(1.0, abs(i - 2.0)))
+        + p3 * (1.0 - min(1.0, abs(i - 3.0)))
+        + p4 * (1.0 - min(1.0, abs(i - 4.0)))
+        + p5 * (1.0 - min(1.0, abs(i - 5.0)))
+        + p6 * (1.0 - min(1.0, abs(i - 6.0)));
+    }
+
+    vec3 spectrum(float t) {
+      t = fract(t) * 4.0;
+      vec3 a = vec3(1.0, 0.48, 0.1);
+      vec3 b = vec3(1.0, 0.18, 0.53);
+      vec3 c = vec3(0.55, 0.36, 1.0);
+      vec3 d = vec3(0.13, 0.83, 0.93);
+      if (t < 1.0) return mix(a, b, t);
+      if (t < 2.0) return mix(b, c, t - 1.0);
+      if (t < 3.0) return mix(c, d, t - 2.0);
+      return mix(d, a, t - 3.0);
+    }
+
+    void main() {
+      float m = uMix * uMix * (3.0 - 2.0 * uMix);
+      float delay = clamp((m - seed.y * 0.35) / 0.65, 0.0, 1.0);
+      vec3 p = mix(pick(uFrom), pick(uTo), delay);
+
+      float burst = 1.0 - abs(delay * 2.0 - 1.0);
+      vec3 n = vec3(sin(seed.x * 91.7 + uTime * 0.7), cos(seed.x * 57.3 + uTime * 0.6), sin(seed.x * 33.1 - uTime * 0.5));
+      p += n * (0.012 + burst * 0.4 * seed.y);
+
+      float scan = 0.7 + 0.3 * sin(p.y * 80.0 - uTime * 3.0);
+      p.x += uHolo * 0.025 * step(0.985, sin(p.y * 23.0 + uTime * 4.0));
+
+      float cy = cos(uRot.x), sy = sin(uRot.x);
+      p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
+      float cx = cos(uRot.y), sx = sin(uRot.y);
+      p = vec3(p.x, p.y * cx - p.z * sx, p.z * cx + p.y * sx);
+
+      float z = p.z + 3.2;
+      vec2 s = p.xy * uScale * 2.2 / z;
+      s.x /= uAspect;
+      s += uOffset;
+
+      vec2 d = s - uMouse;
+      d.x *= uAspect;
+      float push = exp(-dot(d, d) * 16.0) * 0.07;
+      s += normalize(d + 0.0001) * push / vec2(uAspect, 1.0);
+
+      gl_Position = vec4(s, 0.0, 1.0);
+      gl_PointSize = (1.1 + seed.y * 2.4) * uDpr * uScale * 3.2 / z;
+      vCol = spectrum(seed.x * 0.3 + length(p) * 0.22 - uTime * 0.02 + uTo * 0.17);
+      vA = (0.1 + 0.9 * seed.y * seed.y) * uAlpha * mix(1.0, 1.1 + 0.7 * scan, uHolo);
+    }
+  `;
+
+  const frag = `
+    precision mediump float;
+    varying vec3 vCol;
+    varying float vA;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.0, d);
+      a *= a;
+      float core = a * a * a;
+      gl_FragColor = vec4((vCol * a * 1.25 + core * 0.55) * vA, 1.0);
+    }
+  `;
+
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    document.documentElement.classList.add('no-gl');
+    return;
+  }
+  gl.useProgram(prog);
+
+  const attach = (name, data, size) => {
+    const loc = gl.getAttribLocation(prog, name);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    return buf;
+  };
+  const buffers = [];
+  shapes.forEach((shape, k) => {
+    const data = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) data.set(shape(i), i * 3);
+    buffers.push(attach('p' + k, data, 3));
+  });
+  const seeds = new Float32Array(COUNT * 3);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = i % 3 === 2 ? 1 : rnd();
+  attach('seed', seeds, 3);
+
+  const U = {};
+  ['uFrom', 'uTo', 'uMix', 'uTime', 'uAspect', 'uScale', 'uDpr', 'uAlpha', 'uHolo', 'uOffset', 'uMouse', 'uRot'].forEach((n) => {
+    U[n] = gl.getUniformLocation(prog, n);
+  });
+
+  gl.disable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.clearColor(0.024, 0.027, 0.039, 1);
+
+  const sections = [...document.querySelectorAll('[data-shape]')];
+  const cur = { from: 0, to: 0, mix: 1, ox: 0, oy: 0, alpha: 0, holo: 0, mx: 2, my: 2, rx: 0, ry: 0 };
+  const want = { shape: 0, ox: 0, oy: 0, alpha: 1, holo: 0, mx: 2, my: 2, rx: 0, ry: 0 };
+  let live = COUNT;
+  let dpr = 1;
+  let phone = false;
+
+  const resize = () => {
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    phone = innerWidth < 760;
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    locate();
+  };
+
+  function locate() {
+    const mid = innerHeight * 0.5;
+    let active = sections[0];
+    for (const el of sections) {
+      if (el.getBoundingClientRect().top <= mid) active = el;
+    }
+    if (!active) return;
+    const side = active.dataset.side;
+    want.shape = Number(active.dataset.shape);
+    want.holo = want.shape === 6 ? 1 : 0;
+    const glow = document.querySelector('.glow');
+    if (glow) {
+      glow.dataset.scene = active.dataset.shape;
+      glow.dataset.side = phone ? 'center' : side || 'center';
+    }
+    want.alpha = Number(active.dataset.dim || 1) * (phone ? 0.55 : 1);
+    want.ox = phone ? 0 : side === 'right' ? 0.42 : side === 'left' ? -0.42 : 0;
+    want.oy = phone ? 0.18 : 0;
+    if (still.matches) draw(0);
+  }
+
+  let last = 0;
+  let frames = 0;
+  let stamp = 0;
+  const hud = document.querySelector('[data-hud]');
+  const count = COUNT.toLocaleString('en-US');
+  if (hud) hud.textContent = `${count} particles`;
+
+  function draw(now) {
+    const dt = Math.min((now - last) / 1000, 0.25) || 0;
+    last = now;
+
+    if (want.shape !== cur.to) {
+      if (cur.mix >= 0.5) cur.from = cur.to;
+      cur.to = want.shape;
+      cur.mix = 0;
+    }
+    if (still.matches) {
+      cur.mix = 1;
+      Object.assign(cur, { ox: want.ox, oy: want.oy, alpha: want.alpha, holo: want.holo });
+    } else {
+      cur.mix = Math.min(1, cur.mix + dt / 1.6);
+      const k = 1 - Math.pow(0.002, dt);
+      for (const key of ['ox', 'oy', 'alpha', 'holo', 'mx', 'my', 'rx', 'ry']) cur[key] += (want[key] - cur[key]) * k;
+    }
+
+    const t = still.matches ? 0 : now / 1000;
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.uFrom, cur.from);
+    gl.uniform1f(U.uTo, cur.to);
+    gl.uniform1f(U.uMix, cur.mix);
+    gl.uniform1f(U.uTime, t);
+    gl.uniform1f(U.uAspect, canvas.width / canvas.height);
+    gl.uniform1f(U.uScale, phone ? 0.8 : 1);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uAlpha, cur.alpha);
+    gl.uniform2f(U.uOffset, cur.ox, cur.oy);
+    gl.uniform2f(U.uMouse, cur.mx, cur.my);
+    // The logo faces the viewer and sways; every other shape keeps turning.
+    const h = cur.holo;
+    gl.uniform1f(U.uHolo, h);
+    gl.uniform2f(U.uRot, t * 0.09 * (1 - h) + Math.sin(t * 0.6) * 0.28 * h + cur.rx, 0.32 * (1 - h) + cur.ry);
+    gl.drawArrays(gl.POINTS, 0, live);
+
+    if (hud && !still.matches) {
+      if (now - stamp > 1000) {
+        hud.textContent = `${live.toLocaleString('en-US')} particles, ${Math.round(frames * 1000 / (now - stamp))} fps`;
+      }
+    }
+    if (!still.matches) tune(now);
+  }
+
+  // Slow machines get fewer particles until the frame rate holds.
+  function tune(now) {
+    frames++;
+    if (now - stamp < 1000) return;
+    const fps = frames * 1000 / (now - stamp);
+    if (stamp && fps < 42 && live > 6000) live = Math.floor(live * 0.8);
+    frames = 0;
+    stamp = now;
+  }
+
+  const mark = canvas.dataset.mark;
+  if (mark) {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      let px;
+      try {
+        px = ctx.getImageData(0, 0, c.width, c.height).data;
+      } catch (err) {
+        return;
+      }
+      const pos = new Float32Array(COUNT * 3);
+      const tall = 1.55;
+      let i = 0;
+      for (let tries = 0; i < COUNT && tries < COUNT * 80; tries++) {
+        const x = Math.floor(rnd() * c.width);
+        const y = Math.floor(rnd() * c.height);
+        if (px[(y * c.width + x) * 4 + 3] < 128) continue;
+        pos[i * 3] = (x / c.width - 0.5) * tall * c.width / c.height;
+        pos[i * 3 + 1] = (0.5 - y / c.height) * tall;
+        pos[i * 3 + 2] = (rnd() - 0.5) * 0.16;
+        i++;
+      }
+      if (i < COUNT) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[6]);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+      if (still.matches) draw(0);
+    };
+    img.src = mark;
+  }
+
+  let raf = 0;
+  const loop = (now) => {
+    draw(now);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    cancelAnimationFrame(raf);
+    if (still.matches || document.hidden) draw(0);
+    else raf = requestAnimationFrame(loop);
+  };
+
+  addEventListener('resize', resize);
+  addEventListener('scroll', locate, { passive: true });
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    want.mx = (e.clientX / innerWidth) * 2 - 1;
+    want.my = 1 - (e.clientY / innerHeight) * 2;
+    want.rx = want.mx * 0.35;
+    want.ry = -want.my * 0.2;
+  });
+  document.addEventListener('visibilitychange', start);
+  calm.addEventListener('change', start);
+
+  resize();
+  cur.from = cur.to = want.shape;
+  cur.ox = want.ox;
+  cur.oy = want.oy;
+  start();
+})();
