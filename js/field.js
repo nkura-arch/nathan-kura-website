@@ -40,7 +40,9 @@
 
       // Star colours run from blue-white to warm white, and most are close to plain white.
       vCol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.9, 0.76), fract(seed.z * 37.0)) * 0.35 + 0.65;
-      vA = (0.3 + 0.6 * near) * (0.8 + 0.2 * sin(uTime * (0.6 + seed.z * 2.0) + seed.x * 40.0));
+      // Most stars hold steady. About one in ten breathes slowly.
+      float lively = step(0.9, fract(seed.z * 7.3));
+      vA = (0.3 + 0.6 * near) * (0.9 + 0.1 * lively * sin(uTime * (0.25 + seed.z * 0.5) + seed.x * 40.0));
 
       // Nothing shines through the planet.
       vec2 e = vec2(s.x * uAspect, s.y - uEarth.x * 2.0) * 0.5;
