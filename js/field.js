@@ -9,9 +9,12 @@
 
   // ?static renders one frame per section instead of animating.
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const fixed = new URLSearchParams(location.search).has('static');
+  // ?n=5000 sets the particle count, for comparing frame rates.
+  const query = new URLSearchParams(location.search);
+  const fixed = query.has('static');
   const still = { get matches() { return fixed || calm.matches; } };
-  const COUNT = innerWidth < 760 ? 12000 : 30000;
+  const asked = Math.floor(Number(query.get('n')));
+  const COUNT = asked >= 100 && asked <= 60000 ? asked : innerWidth < 760 ? 12000 : 30000;
 
   let state = 7;
   const rnd = () => {
