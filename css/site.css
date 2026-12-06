@@ -106,16 +106,24 @@ a:hover {
   top: 12px;
 }
 
-.rocket {
+.launch {
   position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.launch > * {
+  position: absolute;
   top: 0;
   left: 0;
-  z-index: -1;
+}
+
+.rocket {
   width: 120px;
-  transform-origin: 0 0;
-  transition: transform 0.7s var(--ease);
+  transform-origin: 60px 249px;
   will-change: transform;
-  pointer-events: none;
 }
 
 .rocket svg {
@@ -126,14 +134,21 @@ a:hover {
 }
 
 .rocket .plume {
-  transform-origin: 60px 248px;
-  transform: scaleY(var(--burn, 0.6));
-  transition: transform 0.4s;
+  transform-origin: 60px 250px;
+  transform: scaleY(var(--burn, 0));
 }
 
 .rocket .flame {
-  transform-origin: 60px 248px;
+  transform-origin: 60px 250px;
   animation: burn 0.11s linear infinite alternate;
+}
+
+.rocket .sea {
+  opacity: calc(1 - var(--vac, 0));
+}
+
+.rocket .vac {
+  opacity: var(--vac, 0);
 }
 
 @keyframes burn {
@@ -142,11 +157,20 @@ a:hover {
   }
 }
 
-.rocket .clock {
-  position: absolute;
-  top: 110px;
-  right: 108px;
-  font-size: calc(11px / var(--s, 1));
+.pad {
+  width: 260px;
+  transform-origin: 130px 290px;
+}
+
+.pad svg {
+  display: block;
+  width: 260px;
+  height: 300px;
+  overflow: visible;
+}
+
+.launch .clock {
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.14em;
   white-space: nowrap;
@@ -1078,21 +1102,12 @@ figcaption {
 }
 
 @media (max-width: 760px) {
-  .rocket {
-    opacity: 0.5;
-  }
-
-  .rocket .clock {
+  .launch .clock {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rocket,
-  .rocket .plume {
-    transition: none;
-  }
-
   .rocket .flame {
     animation: none;
   }
