@@ -203,21 +203,27 @@
     }
   `;
 
-  // The backdrop: the Milky Way, distant stars and galaxies, the sun near the top of the home page, the Earth's limb at the bottom.
-  const skyFrag = `
+  const noiseLib = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
-    uniform vec2 uRes, uEarth;
-    uniform float uFly, uTime, uTop, uSun;
-
     float hash(vec2 p) {
       vec3 q = fract(vec3(p.xyx) * 0.1031);
       q += dot(q, q.yzx + 33.33);
       return fract((q.x + q.y) * q.z);
     }
+  `;
+
+  // The slow parts of the backdrop are painted once into textures: the Milky Way and the Earth.
+  // The Earth strip covers CAP below the top of the planet and a little sky above it.
+  const CAP = 0.4;
+  const SPAN = 0.46;
+  const bakeFrag = noiseLib + `
+    uniform vec2 uRes;
+    uniform float uMode, uAspect, uRadius;
+
     float noise(vec2 p) {
       vec2 i = floor(p), f = fract(p);
       f = f * f * (3.0 - 2.0 * f);
@@ -232,10 +238,19 @@
       }
       return v;
     }
+    float fine(vec2 p) {
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 9; i++) {
+        v += a * noise(p);
+        p = mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(17.1, 9.3);
+        a *= 0.5;
+      }
+      return v;
+    }
 
-    // The Milky Way: a band of unresolved stars, warm toward the middle, cut by dark dust lanes.
-    // It sits at infinity, so it does not move with scroll; only the nearer stars do.
-    vec3 space(vec2 uv) {
+    // The Milky Way: a band of unresolved stars, warm toward the middle, cut by dark dust lanes,
+    // with red hydrogen clouds and a little blue starlight scattered off dust beside them.
+    vec3 milky(vec2 uv) {
       vec2 q = vec2(uv.x * 0.88 + uv.y * 0.47, uv.y * 0.88 - uv.x * 0.47);
       float off = q.y + 0.05 * sin(q.x * 1.7 + 1.0) + 0.06;
       float band = exp(-off * off / 0.035);
@@ -246,18 +261,109 @@
       float lanes = 1.0 - 0.85 * dust * exp(-off * off / 0.006);
       vec3 glow = mix(vec3(0.62, 0.7, 0.86), vec3(1.0, 0.86, 0.68), bulge);
       vec3 col = glow * (band * (0.3 + 0.7 * grain) * 0.085 + bulge * 0.08) * lanes;
-
-      // Hydrogen clouds glow red along the band, with a little blue starlight scattered off dust beside them.
       float gas = smoothstep(0.56, 0.8, fbm(t * 0.8 + 50.0)) * band;
       col += vec3(0.8, 0.2, 0.27) * gas * (0.5 + 0.5 * grain) * 0.16 * lanes;
       col += vec3(0.25, 0.42, 0.85) * smoothstep(0.6, 0.85, fbm(t * 0.9 + 90.0)) * band * 0.07;
+      return col;
+    }
+
+    float terrain(vec2 t) {
+      vec2 w = vec2(fbm(t * 1.7 + 3.0), fbm(t * 1.7 + 8.0));
+      return fine(t + 0.45 * w);
+    }
+    float weather(vec2 c) {
+      vec2 w = vec2(fbm(c + 4.0), fbm(c + 9.0));
+      vec2 w2 = vec2(fbm(c * 1.5 + 2.0 * w + 1.7), fbm(c * 1.5 + 2.0 * w + 6.2));
+      return fine(c + 1.9 * w2);
+    }
+
+    vec4 planet(vec2 e) {
+      float R = uRadius;
+      float d = length(e);
+      float disc = smoothstep(R + 0.0012, R - 0.0012, d);
+      vec3 sun = normalize(vec3(-0.5, 0.5, 0.7));
+
+      float air = max(d - R, 0.0);
+      float day = smoothstep(-0.3, 0.5, dot(normalize(vec3(e / R, 0.15)), sun));
+      vec3 halo = (vec3(0.25, 0.52, 1.0) * exp(-air * 85.0) * 0.75 + vec3(0.12, 0.3, 0.9) * exp(-air * 20.0) * 0.14) * day;
+      if (disc <= 0.0) return vec4(halo, 0.0);
+
+      vec2 v = e / R;
+      float nz = sqrt(max(0.0, 1.0 - dot(v, v)));
+      vec3 n = vec3(v, nz);
+      float lit = smoothstep(-0.08, 0.75, dot(n, sun));
+
+      vec2 t = vec2(v.x, nz) * 2.9 + vec2(11.0, 4.0);
+      float sea = 0.535;
+      float h = terrain(t);
+      float slope = (h - terrain(t + vec2(0.012, -0.012))) * 14.0;
+      float land = smoothstep(sea - 0.002, sea + 0.004, h);
+      float up = clamp((h - sea) / 0.22, 0.0, 1.0);
+
+      float depth = clamp((sea - h) / 0.2, 0.0, 1.0);
+      vec3 water = mix(vec3(0.03, 0.26, 0.36), vec3(0.012, 0.075, 0.22), smoothstep(0.0, 0.16, depth));
+      water = mix(water, vec3(0.004, 0.022, 0.1), smoothstep(0.2, 0.9, depth));
+
+      float wet = fbm(t * 1.4 + 30.0);
+      float speck = 0.8 + 0.4 * fine(t * 16.0);
+      vec3 ground = mix(vec3(0.045, 0.12, 0.04), vec3(0.15, 0.2, 0.07), smoothstep(0.35, 0.6, fbm(t * 5.0 + 12.0)));
+      ground = mix(ground, vec3(0.46, 0.36, 0.22), smoothstep(0.5, 0.64, wet));
+      ground = mix(ground, vec3(0.27, 0.22, 0.17), smoothstep(0.45, 0.75, up));
+      ground = mix(ground, vec3(0.9, 0.92, 0.95), smoothstep(0.82, 0.95, up));
+      ground *= speck * (1.0 + clamp(slope, -0.45, 0.6));
+      vec3 col = mix(water, ground, land);
+
+      vec3 half3 = normalize(sun + vec3(0.0, 0.0, 1.0));
+      col += (1.0 - land) * vec3(1.0, 0.95, 0.85) * pow(clamp(dot(n, half3), 0.0, 1.0), 90.0) * 0.6;
+
+      vec2 c = t * 1.5 + 60.0;
+      float cover = weather(c);
+      float lee = weather(c + vec2(0.02, -0.02));
+      float puffs = smoothstep(0.6, 0.72, fine(t * 11.0 + 80.0)) * smoothstep(0.4, 0.6, fbm(t * 2.5 + 70.0));
+      float clouds = max(smoothstep(0.5, 0.68, cover), puffs * 0.8);
+      float shade = smoothstep(0.5, 0.68, weather(c + vec2(0.035, -0.03)));
+      col *= 1.0 - 0.45 * shade * (1.0 - clouds);
+      vec3 white = vec3(0.97, 0.98, 1.0) * (0.72 + 0.28 * clamp((cover - lee) * 22.0 + 0.6, 0.0, 1.0));
+      col = mix(col, white, clouds * 0.96);
+
+      col *= 0.012 + lit * 1.2;
+      float rim = pow(1.0 - nz, 2.6);
+      col = mix(col, vec3(0.3, 0.56, 1.0) * (0.2 + lit), rim * 0.9);
+      col += vec3(0.55, 0.8, 1.0) * smoothstep(0.01, 0.0, R - d) * 0.5 * (0.25 + lit);
+      return vec4(mix(halo, col, disc) , disc);
+    }
+
+    void main() {
+      vec2 st = gl_FragCoord.xy / uRes;
+      if (uMode < 0.5) {
+        vec3 m = milky(vec2((st.x - 0.5) * uAspect, st.y - 0.5));
+        gl_FragColor = vec4(sqrt(min(m * 4.0, 1.0)), 1.0);
+      } else {
+        gl_FragColor = planet(vec2((st.x - 0.5) * uAspect, uRadius - ${CAP} + st.y * ${SPAN}));
+      }
+    }
+  `;
+
+  // Every frame: the baked Milky Way, pinpoint stars and far galaxies that drift with scroll,
+  // the sun near the top of the home page, and the baked Earth at the bottom of the page.
+  const skyFrag = noiseLib + `
+    uniform sampler2D uMilky, uPlanet;
+    uniform vec2 uRes, uEarth;
+    uniform float uFly, uTop, uSun;
+
+    void main() {
+      vec2 st = gl_FragCoord.xy / uRes;
+      vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+      vec3 col = texture2D(uMilky, st).rgb;
+      col *= col * 0.25;
+      float thick = min(1.0, (col.r + col.g + col.b) * 5.0);
 
       vec2 g = (uv + vec2(0.0, uFly * 0.02)) * 190.0;
       vec2 cell = floor(g);
       float h = hash(cell);
       vec2 at = vec2(hash(cell + 3.1), hash(cell + 7.7)) * 0.6 + 0.2;
-      float pin = smoothstep(0.35, 0.0, length(fract(g) - at)) * step(0.965 - 0.05 * band * lanes, h);
-      col += pin * (0.1 + 0.35 * band * lanes + 0.3 * fract(h * 57.0)) * mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 91.0));
+      float pin = smoothstep(0.35, 0.0, length(fract(g) - at)) * step(0.965 - 0.05 * thick, h);
+      col += pin * (0.1 + 0.35 * thick + 0.3 * fract(h * 57.0)) * mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 91.0));
 
       // A few far galaxies: tilted discs with a warm core, some with blue spiral arms.
       vec2 f = (uv + vec2(0.0, uFly * 0.012)) * 1.6;
@@ -272,53 +378,8 @@
       vec3 disc = mix(vec3(1.0, 0.9, 0.76), vec3(0.6, 0.74, 1.0), spiral * smoothstep(0.01, 0.06, far));
       float shape = mix(1.0, 0.25 + 0.75 * arms, spiral * smoothstep(0.008, 0.03, far));
       col += step(0.4, k) * (disc * exp(-far * mix(55.0, 30.0, spiral)) * 0.2 * shape + vec3(1.0, 0.88, 0.66) * exp(-far * 220.0) * 0.45);
-      return col;
-    }
 
-    vec3 earth(vec2 v, float edge) {
-      float nz = sqrt(max(0.0, 1.0 - dot(v, v)));
-      vec3 n = vec3(v, nz);
-      vec2 t = vec2(v.x + uTime * 0.003, nz) * 3.6 + 11.0;
-      float height = fbm(t) + 0.25 * fbm(t * 4.0);
-      float land = smoothstep(0.6, 0.64, height);
-      vec3 sea = mix(vec3(0.008, 0.03, 0.1), vec3(0.02, 0.14, 0.27), smoothstep(0.42, 0.6, height));
-      vec3 ground = mix(vec3(0.05, 0.12, 0.05), vec3(0.3, 0.24, 0.15), smoothstep(0.35, 0.65, fbm(t * 2.3 + 40.0)));
-      ground = mix(ground, vec3(0.2, 0.19, 0.17), smoothstep(0.72, 0.8, height));
-      vec3 col = mix(sea, ground, land);
-
-      vec2 c = t * 2.2 + vec2(uTime * 0.006, 0.0);
-      float cover = fbm(c + 1.8 * vec2(fbm(c + 4.0), fbm(c + 9.0)));
-      float clouds = smoothstep(0.48, 0.74, cover);
-
-      vec3 sun = normalize(vec3(-0.5, 0.55, 0.67));
-      float lit = clamp(dot(n, sun), 0.0, 1.0);
-      float shadow = smoothstep(0.48, 0.74, fbm(c + 0.05 + 1.8 * vec2(fbm(c + 4.05), fbm(c + 9.05))));
-      col *= 1.0 - 0.35 * shadow * (1.0 - clouds);
-      vec3 h = normalize(sun + vec3(0.0, 0.0, 1.0));
-      col += (1.0 - land) * (1.0 - clouds) * pow(clamp(dot(n, h), 0.0, 1.0), 60.0) * 0.5;
-      col = mix(col, vec3(0.93, 0.95, 0.98), clouds * 0.92);
-      col *= 0.015 + lit * 1.15;
-
-      float rim = pow(1.0 - nz, 3.0);
-      col = mix(col, vec3(0.28, 0.52, 1.0) * (0.25 + lit), rim * 0.85);
-      col += vec3(0.5, 0.75, 1.0) * smoothstep(0.012, 0.0, edge) * 0.45 * (0.3 + lit);
-      return col;
-    }
-
-    void main() {
-      vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-      vec2 c = vec2(0.0, uEarth.x);
-      float d = length(uv - c);
-      float R = uEarth.y;
-      float disc = smoothstep(R + 0.0015, R - 0.0015, d);
-
-      vec3 col = vec3(0.0);
-      if (disc < 1.0) {
-        col = space(uv);
-        float air = max(d - R, 0.0);
-        col += vec3(0.2, 0.46, 1.0) * (exp(-air * 70.0) * 0.55 + exp(-air * 14.0) * 0.1);
-      }
-      if (uSun > 0.0 && disc < 1.0) {
+      if (uSun > 0.0) {
         float wide = step(1.0, uRes.x / uRes.y);
         vec2 sp = vec2(mix(0.3, 0.1, wide) * uRes.x / uRes.y, mix(0.21, 0.3, wide) + uTop * 0.85);
         float ds = length(uv - sp);
@@ -326,7 +387,12 @@
         col += vec3(1.0, 0.86, 0.66) * 0.0011 / (ds * ds + 0.0007);
         col += vec3(1.0, 0.8, 0.6) * 0.03 * exp(-ds * 3.5);
       }
-      if (disc > 0.0) col = mix(col, earth((uv - c) / R, R - d), disc);
+
+      float row = (uv.y - uEarth.x - uEarth.y + ${CAP}) / ${SPAN};
+      if (row < 1.0) {
+        vec4 land = texture2D(uPlanet, vec2(st.x, max(row, 0.0)));
+        col = col * (1.0 - land.a) + land.rgb;
+      }
 
       col += (hash(gl_FragCoord.xy + 0.37) - 0.5) / 255.0;
       gl_FragColor = vec4(col, 1.0);
@@ -347,18 +413,27 @@
     document.documentElement.classList.add('no-gl');
     return;
   }
-  const sky = gl.createProgram();
-  gl.attachShader(sky, compile(gl.VERTEX_SHADER, skyVert));
-  gl.attachShader(sky, compile(gl.FRAGMENT_SHADER, skyFrag));
-  gl.bindAttribLocation(sky, 0, 'q');
-  gl.linkProgram(sky);
-  const hasSky = gl.getProgramParameter(sky, gl.LINK_STATUS);
+  const flat = (fragment) => {
+    const made = gl.createProgram();
+    gl.attachShader(made, compile(gl.VERTEX_SHADER, skyVert));
+    gl.attachShader(made, compile(gl.FRAGMENT_SHADER, fragment));
+    gl.bindAttribLocation(made, 0, 'q');
+    gl.linkProgram(made);
+    return made;
+  };
+  const sky = flat(skyFrag);
+  const bake = flat(bakeFrag);
+  const hasSky = gl.getProgramParameter(sky, gl.LINK_STATUS) && gl.getProgramParameter(bake, gl.LINK_STATUS);
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const S = {};
-  ['uRes', 'uEarth', 'uFly', 'uTime', 'uTop', 'uSun'].forEach((n) => {
+  ['uRes', 'uEarth', 'uFly', 'uTop', 'uSun', 'uMilky', 'uPlanet'].forEach((n) => {
     S[n] = gl.getUniformLocation(sky, n);
+  });
+  const B = {};
+  ['uRes', 'uMode', 'uAspect', 'uRadius'].forEach((n) => {
+    B[n] = gl.getUniformLocation(bake, n);
   });
   gl.useProgram(prog);
 
@@ -407,8 +482,58 @@
     canvas.width = Math.round(innerWidth * dpr);
     canvas.height = Math.round(innerHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    paint();
     locate();
   };
+
+  const layers = [];
+  function paint() {
+    if (!hasSky) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const sizes = [[Math.ceil(w / 2), Math.ceil(h / 2)], [w, Math.round(h * SPAN)]];
+    gl.useProgram(bake);
+    gl.disable(gl.BLEND);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(B.uAspect, w / h);
+    gl.uniform1f(B.uRadius, 0.5 + 0.6 * w / h);
+    sizes.forEach(([tw, th], mode) => {
+      const old = layers[mode];
+      if (old) {
+        gl.deleteTexture(old.tex);
+        gl.deleteFramebuffer(old.frame);
+      }
+      const tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + mode);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw, th, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const frame = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.viewport(0, 0, tw, th);
+      gl.uniform2f(B.uRes, tw, th);
+      gl.uniform1f(B.uMode, mode);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      layers[mode] = { tex, frame };
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.enable(gl.BLEND);
+    gl.useProgram(sky);
+    gl.uniform1i(S.uMilky, 0);
+    gl.uniform1i(S.uPlanet, 1);
+    if (slot0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot0.buf);
+      gl.vertexAttribPointer(0, slot0.size, gl.FLOAT, false, 0, 0);
+    }
+    gl.useProgram(prog);
+  }
 
   function locate() {
     const mid = innerHeight * 0.5;
@@ -469,7 +594,6 @@
       gl.uniform2f(S.uRes, canvas.width, canvas.height);
       gl.uniform2f(S.uEarth, earthY, radius);
       gl.uniform1f(S.uFly, cur.fly);
-      gl.uniform1f(S.uTime, t);
       gl.uniform1f(S.uTop, scrollY / innerHeight);
       gl.uniform1f(S.uSun, 'sun' in canvas.dataset ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -510,7 +634,8 @@
     frames++;
     if (now - stamp < 1000) return;
     const fps = frames * 1000 / (now - stamp);
-    if (stamp && fps < 42 && live > 6000) live = Math.floor(live * 0.8);
+    // Below 10 the browser is throttling a background tab, which says nothing about the machine.
+    if (stamp && fps > 10 && fps < 42 && live > 6000) live = Math.floor(live * 0.8);
     frames = 0;
     stamp = now;
   }
