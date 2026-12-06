@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let trail = [];
   // How far the view has climbed. It starts at the planet's own drop rate and levels off once the pad is gone.
   const camera = (t) => geo.reach * (1 - Math.exp(-t * geo.sink / geo.reach));
-  const size = (t) => geo.k * (1 - 0.5 * Math.pow(t, 0.7));
+  const size = (t) => geo.k * (1 - 0.45 * Math.pow(t, 0.7));
   // Straight up off the pad, then pitching over downrange.
   const place = (t) => {
     const s = Math.pow(Math.min(1, Math.max(0, t)), 0.8);
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const vh = innerHeight;
     const room = document.documentElement.scrollHeight - vh;
     const phone = vw < 760;
-    const k = phone ? 0.55 : 1;
+    const k = phone ? 0.66 : 1.4;
     const x0 = vw * (phone ? 0.52 : 0.66);
     // The ground under the pad, from the same circle field.js draws the planet with.
     const radius = 0.5 + 0.6 * vw / vh;
