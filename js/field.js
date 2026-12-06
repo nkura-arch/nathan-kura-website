@@ -13,7 +13,7 @@
   const fixed = query.has('static');
   const still = { get matches() { return fixed || calm.matches; } };
   const asked = Math.floor(Number(query.get('n')));
-  const COUNT = asked >= 100 && asked <= 60000 ? asked : innerWidth < 760 ? 1400 : 2600;
+  const COUNT = asked >= 100 && asked <= 60000 ? asked : innerWidth < 760 ? 550 : 1000;
 
   let state = 7;
   const rnd = () => {
@@ -40,7 +40,7 @@
 
       // Star colours run from blue-white to warm white, and most are close to plain white.
       vCol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.9, 0.76), fract(seed.z * 37.0)) * 0.35 + 0.65;
-      vA = 0.3 + 0.6 * near;
+      vA = 0.18 + 0.45 * near;
 
       // Nothing shines through the planet.
       vec2 e = vec2(s.x * uAspect, s.y - uEarth.x * 2.0) * 0.5;
@@ -226,8 +226,8 @@
       vec2 cell = floor(g);
       float h = hash(cell);
       vec2 at = vec2(hash(cell + 3.1), hash(cell + 7.7)) * 0.6 + 0.2;
-      float pin = smoothstep(0.35, 0.0, length(fract(g) - at)) * step(0.965 - 0.05 * thick, h);
-      col += pin * (0.1 + 0.35 * thick + 0.3 * fract(h * 57.0)) * mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 91.0));
+      float pin = smoothstep(0.35, 0.0, length(fract(g) - at)) * step(0.982 - 0.035 * thick, h);
+      col += pin * (0.07 + 0.24 * thick + 0.2 * fract(h * 57.0)) * mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.9, 0.78), fract(h * 91.0));
 
       // A few far galaxies: tilted discs with a warm core, some with blue spiral arms.
       vec2 f = (uv + vec2(0.0, uFly * 0.012)) * 1.6;
