@@ -64,6 +64,81 @@ document.addEventListener('DOMContentLoaded', () => {
     mark();
   }
 
+  // A launch played backwards: far out in space at the top of the page, back on the pad at the bottom.
+  // Scrolling up plays it forwards.
+  const rocket = document.createElement('div');
+  rocket.className = 'rocket';
+  rocket.setAttribute('aria-hidden', 'true');
+  rocket.innerHTML = `
+    <svg viewBox="0 0 120 560">
+      <defs>
+        <linearGradient id="rk-hull" x1="0" x2="1">
+          <stop offset="0" stop-color="#dfe3ea"/><stop offset="0.3" stop-color="#ffffff"/>
+          <stop offset="0.68" stop-color="#a9b0bd"/><stop offset="1" stop-color="#565d6a"/>
+        </linearGradient>
+        <linearGradient id="rk-dark" x1="0" x2="1">
+          <stop offset="0" stop-color="#3d424d"/><stop offset="0.3" stop-color="#6a7180"/><stop offset="1" stop-color="#101216"/>
+        </linearGradient>
+        <linearGradient id="rk-fire" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="0.1" stop-color="#fff1c2"/>
+          <stop offset="0.38" stop-color="#ffb04a" stop-opacity="0.8"/>
+          <stop offset="0.72" stop-color="#f2682c" stop-opacity="0.3"/>
+          <stop offset="1" stop-color="#f2682c" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g class="plume"><g class="flame">
+        <path d="M47 248C38 330 30 440 60 552 90 440 82 330 73 248Z" fill="url(#rk-fire)"/>
+        <path d="M53 248C50 290 53 340 60 392 67 340 70 290 67 248Z" fill="#fff" opacity="0.85"/>
+      </g></g>
+      <path d="M44 198 24 244 44 234Z" fill="#59606d"/>
+      <path d="M76 198 96 244 76 234Z" fill="#23262d"/>
+      <path d="M60 6C50 28 44 52 44 80V230H76V80C76 52 70 28 60 6Z" fill="url(#rk-hull)"/>
+      <path d="M60 6C54 19 50 32 47.500 46H72.500C70 32 66 19 60 6Z" fill="url(#rk-dark)"/>
+      <rect x="44" y="92" width="32" height="4" fill="url(#rk-dark)"/>
+      <rect x="44" y="146" width="32" height="13" fill="url(#rk-dark)"/>
+      <rect x="44" y="218" width="32" height="12" fill="url(#rk-dark)"/>
+      <path d="M47 230H55L57 249H44.500ZM56 230H64L66.500 249H53.500ZM65 230H73L75.500 249H62.500Z" fill="#1b1d22"/>
+      <path d="M58 198 60 190 62 198 62 232H58Z" fill="#8a919e"/>
+    </svg>
+    <span class="clock"></span>`;
+  document.body.append(rocket);
+  const clock = rocket.querySelector('.clock');
+  const lanes = [...document.querySelectorAll('[data-side]')];
+  let queued = false;
+  const fly = () => {
+    queued = false;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const room = document.documentElement.scrollHeight - vh;
+    const p = room > 0 ? Math.min(1, Math.max(0, scrollY / room)) : 1;
+    const phone = vw < 760;
+    let side = 'right';
+    for (const el of lanes) {
+      if (el.getBoundingClientRect().top <= vh * 0.5) side = el.dataset.side;
+    }
+    const x = phone ? vw * 0.86 : side === 'left' ? vw * 0.24 : vw * 0.76;
+    const size = phone ? 0.3 + 0.25 * p : 0.5 + 0.5 * p;
+    // The ground under the rocket, from the same circle field.js draws the planet with.
+    const radius = 0.5 + 0.6 * vw / vh;
+    const dx = (x - vw / 2) / vh;
+    const ground = (0.62 + radius - Math.sqrt(radius * radius - dx * dx)) * vh;
+    const high = vh * 0.16;
+    const y = high + (ground - 249 * size - high) * p;
+    rocket.style.setProperty('--s', size);
+    rocket.style.setProperty('--burn', 0.22 + 0.4 * Math.min(1, (1 - p) / 0.08));
+    rocket.style.transform = `translate(${(x - 60 * size).toFixed(1)}px, ${y.toFixed(1)}px) scale(${size.toFixed(3)})`;
+    const secs = Math.floor((1 - p) * 540);
+    clock.textContent = `T+ 00:${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(fly);
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  fly();
+
   // Letters are split for the entrance; the heading keeps its full name for screen readers.
   const name = document.querySelector('.name');
   if (name && !calm) {

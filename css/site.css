@@ -106,6 +106,52 @@ a:hover {
   top: 12px;
 }
 
+.rocket {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 120px;
+  transform-origin: 0 0;
+  transition: transform 0.7s var(--ease);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.rocket svg {
+  display: block;
+  width: 120px;
+  height: 560px;
+  overflow: visible;
+}
+
+.rocket .plume {
+  transform-origin: 60px 248px;
+  transform: scaleY(var(--burn, 0.6));
+  transition: transform 0.4s;
+}
+
+.rocket .flame {
+  transform-origin: 60px 248px;
+  animation: burn 0.11s linear infinite alternate;
+}
+
+@keyframes burn {
+  to {
+    transform: scale(0.9, 1.08);
+  }
+}
+
+.rocket .clock {
+  position: absolute;
+  top: 110px;
+  right: 108px;
+  font-size: calc(11px / var(--s, 1));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
 .starnav {
   position: fixed;
   top: 50%;
@@ -459,16 +505,19 @@ dd {
 }
 
 .chapter {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 100svh;
   padding: 80px 0;
-  border-top: 1px solid var(--line);
 }
 
-.chapter:nth-of-type(even),
-#recognition {
-  background: color-mix(in srgb, var(--line) 32%, transparent);
+.chapter::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
 }
 
 .panel {
@@ -1028,7 +1077,26 @@ figcaption {
   }
 }
 
+@media (max-width: 760px) {
+  .rocket {
+    opacity: 0.5;
+  }
+
+  .rocket .clock {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rocket,
+  .rocket .plume {
+    transition: none;
+  }
+
+  .rocket .flame {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }
