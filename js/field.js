@@ -475,9 +475,11 @@
   let live = COUNT;
   let dpr = 1;
   let phone = false;
+  let sharp = 1;
 
+  // The canvas never holds more than about 2.5 million pixels, however large or dense the screen.
   const resize = () => {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.5e6 / (innerWidth * innerHeight))) * sharp;
     phone = innerWidth < 760;
     canvas.width = Math.round(innerWidth * dpr);
     canvas.height = Math.round(innerHeight * dpr);
@@ -629,15 +631,35 @@
     if (!still.matches) tune(now);
   }
 
-  // Slow machines get fewer particles until the frame rate holds.
+  // Slow machines get a coarser canvas first, then fewer particles, until the frame rate holds.
+  // If a step down does not help, the limit is somewhere else (a 30 Hz screen, a throttled tab) and the tuning stops.
+  let before = 0;
+  let settled = false;
   function tune(now) {
     frames++;
     if (now - stamp < 1000) return;
     const fps = frames * 1000 / (now - stamp);
-    // Below 10 the browser is throttling a background tab, which says nothing about the machine.
-    if (stamp && fps > 10 && fps < 42 && live > 6000) live = Math.floor(live * 0.8);
+    const first = !stamp;
     frames = 0;
     stamp = now;
+    if (first || settled || fps < 10) return;
+    if (before && fps < before * 1.1) {
+      settled = true;
+      return;
+    }
+    if (fps >= 48) {
+      before = 0;
+      return;
+    }
+    before = fps;
+    if (sharp > 0.55) {
+      sharp *= 0.8;
+      resize();
+    } else if (live > 8000) {
+      live = Math.floor(live * 0.75);
+    } else {
+      settled = true;
+    }
   }
 
   const mark = canvas.dataset.mark;
