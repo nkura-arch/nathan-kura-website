@@ -40,9 +40,7 @@
 
       // Star colours run from blue-white to warm white, and most are close to plain white.
       vCol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.9, 0.76), fract(seed.z * 37.0)) * 0.35 + 0.65;
-      // Most stars hold steady. About one in ten breathes slowly.
-      float lively = step(0.9, fract(seed.z * 7.3));
-      vA = (0.3 + 0.6 * near) * (0.9 + 0.1 * lively * sin(uTime * (0.25 + seed.z * 0.5) + seed.x * 40.0));
+      vA = 0.3 + 0.6 * near;
 
       // Nothing shines through the planet.
       vec2 e = vec2(s.x * uAspect, s.y - uEarth.x * 2.0) * 0.5;
@@ -328,6 +326,7 @@
     canvas.height = Math.round(innerHeight * dpr);
     paint();
     if (still.matches) draw(0);
+    else wake();
   };
 
   const layers = [];
@@ -411,7 +410,8 @@
     gl.uniform2f(U.uEarth, earthY, radius);
     gl.drawArrays(gl.POINTS, 0, COUNT);
 
-    if (!still.matches) tune(now);
+    if (!still.matches && now < TUNING) tune(now);
+    return Math.abs(fly - glide) > 0.0005;
   }
 
   // A slow machine gets a coarser canvas until the frame rate holds. If a step down does not help,
@@ -446,19 +446,31 @@
   }
 
   let raf = 0;
+  // The sky is redrawn only while something moves: the first few seconds, while the frame rate is
+  // measured, and while a scroll is settling. At rest it is a still picture.
+  const TUNING = 6000;
   const loop = (now) => {
-    draw(now);
+    const moving = draw(now);
+    raf = moving || now < TUNING ? requestAnimationFrame(loop) : 0;
+    if (!raf && hud) hud.textContent = label;
+  };
+  const wake = () => {
+    if (raf || still.matches || document.hidden) return;
+    last = performance.now();
     raf = requestAnimationFrame(loop);
   };
   const start = () => {
     cancelAnimationFrame(raf);
+    raf = 0;
     if (still.matches || document.hidden) draw(0);
-    else raf = requestAnimationFrame(loop);
+    else wake();
   };
 
   addEventListener('resize', resize);
+  addEventListener('load', () => wake());
   addEventListener('scroll', () => {
     if (still.matches) draw(0);
+    else wake();
   }, { passive: true });
   document.addEventListener('visibilitychange', start);
   calm.addEventListener('change', start);
