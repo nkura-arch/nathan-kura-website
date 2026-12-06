@@ -384,7 +384,7 @@
     const t = still.matches ? 0 : now / 1000;
     const w = canvas.width;
     const h = canvas.height;
-    const fly = scrollY / innerHeight + t * 0.01;
+    const fly = scrollY / innerHeight;
     glide = still.matches || glide === undefined ? fly : glide + (fly - glide) * Math.min(1, dt * 8);
     // The planet rises over the last screen of the page.
     const left = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight;
